@@ -41,7 +41,7 @@ Feature: Subsection support
     And I log in as "student1"
     When I am on "Course 1" course homepage
     Then I should not see "Subsection1" in the "region-main" "region"
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     Then I should see "Subsection1" in the "region-main" "region"
     When I click on "Subsection1" "link" in the "Subsection1" "activity"
     Then I should see "Page in Subsection1" in the "region-main" "region"
@@ -51,7 +51,7 @@ Feature: Subsection support
     Given I log in as "student1"
     When I am on "Course 1" course homepage
     Then I should not see "Subsection1" in the "region-main" "region"
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     Then I should see "Subsection1" in the "region-main" "region"
     When I click on "Subsection1" "format_cards > card"
     Then I should see "Page in Subsection1" in the "region-main" "region"
@@ -61,7 +61,7 @@ Feature: Subsection support
     Given the following config values are set as admin:
       | sectionnavigation | 4 | format_cards |
     And I log in as "student1"
-    And I am on the "Course 1 > Section 1" "format_cards > section" page
+    And I am on the "Course 1 > Section 1" "course > section" page
     Then "[data-action=parentsection]" "css_element" should not exist in the "sectionnavigation-top" "region"
     And "[data-action=parentsection]" "css_element" should not exist in the "sectionnavigation-bottom" "region"
     When I click on "Subsection1" "link" in the "Subsection1" "activity"
@@ -77,7 +77,7 @@ Feature: Subsection support
     Given the following config values are set as admin:
       | sectionnavigation  | 4 | format_cards |
     And I log in as "<user>"
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     Then "Subsection4" "activity" <should or not> be visible
 
     # Make sure we can click the next section button in the top navigation
@@ -87,30 +87,30 @@ Feature: Subsection support
     Then "Page in <subsection after subsection3>" "activity" should exist in the "region-main" "region"
 
     # And that we can click the next section button in the bottom navigation
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     And I click on "Subsection3" "format_cards > card"
     And I click on "Go to section <subsection after subsection3>" "link" in the "sectionnavigation-bottom" "region"
     Then "Page in <subsection after subsection3>" "activity" should exist in the "region-main" "region"
 
     # Next check that we can click the previous section button in the top navigation
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     And I click on "Subsection5" "format_cards > card"
     Then ".nextsection [data-action=nextsection]" "css_element" should not exist
     And I click on "Go to section <subsection before subsection5>" "link" in the "sectionnavigation-top" "region"
     Then "Page in <subsection before subsection5>" "activity" should exist in the "region-main" "region"
 
     # And the previous section button in the bottom navigation
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     And I click on "Subsection5" "format_cards > card"
     And I click on "Go to section <subsection before subsection5>" "link" in the "sectionnavigation-bottom" "region"
     Then "Page in <subsection before subsection5>" "activity" should exist in the "region-main" "region"
 
     # The last section in the course should not include a "next section" button to take us to the first subsection
-    When I am on the "Course 1 > Section 3" "format_cards > section" page
+    When I am on the "Course 1 > Section 3" "course > section" page
     Then ".nextsection [data-action=nextsection]" "css_element" should not exist
 
     # The first subsection should not include a "previous section" button that takes us to the last top-level section
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     And I click on "Subsection1" "format_cards > card"
 
     Examples:
@@ -126,7 +126,7 @@ Feature: Subsection support
     And I expand all fieldsets
     And I set the field "Subsections" to "<coursevalue>"
     And I click on "Save and display" "button"
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     Then "Subsection1" "format_cards > card" <should or not> exist
 
     Examples:

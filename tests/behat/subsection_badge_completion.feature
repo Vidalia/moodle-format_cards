@@ -38,7 +38,7 @@ Feature: Subsection cards have a completion progress badge
     And I expand all fieldsets
     And I set the field "Section progress" to "<showcourse>"
     And I click on "Save and display" "button"
-    When I am on the "Course 1 > Section 1" "format_cards > section" page logged in as "student1"
+    When I am on the "Course 1 > Section 1" "course > section" page logged in as "student1"
     Then ".section-completion" "css_element" <should or not> exist in the "Subsection1" "format_cards > card"
 
     Examples:
@@ -61,7 +61,7 @@ Feature: Subsection cards have a completion progress badge
     And I click on "Save and display" "button"
     When I am on the "Page 1" "page activity" page logged in as "student1"
     And I am on the "Page 4" "page activity" page logged in as "student1"
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     Then I should see "<section1>" in the "Subsection1" "format_cards > card"
     And I should see "Completed" in the "Subsection2" "format_cards > card"
     And ".section-completion .fa.fa-check" "css_element" should exist in the "Subsection2" "format_cards > card"

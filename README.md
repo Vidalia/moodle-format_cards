@@ -9,10 +9,9 @@ The cards format is an extension of the default Topics format to make it easier 
 - Cards can display a user's completion progress for each section
 
 ## Installation
-The cards format only requires a version of Moodle still receiving general or security support. You can check whether
-your version of Moodle is supported by looking at the release calendar https://moodledev.io/general/releases
+The cards format requires Moodle 5.0 to 5.2 (PHP 8.2 or later; Moodle 5.2 needs PHP 8.3 or later).
 
-You must still have the default topics format installed on your site. There are no special installation steps, just
+You must still have the default topics format (`format_topics`) installed on your site. There are no special installation steps, just
 install as you would any other plugin.
 
 ### Install from Moodle.org
