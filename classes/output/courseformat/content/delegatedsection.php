@@ -32,7 +32,6 @@ use stdClass;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class delegatedsection extends delegatedsection_base {
-
     /**
      * @var section The format_cards section renderer
      */
@@ -198,7 +197,6 @@ class delegatedsection extends delegatedsection_base {
                 (array)parent::export_for_template($output),
                 (array)$this->sectionoutput->export_for_template($output)
             );
-
     }
 
     /**
@@ -225,5 +223,4 @@ class delegatedsection extends delegatedsection_base {
             ? parent::get_template_name($renderer)
             : 'format_cards/local/content/delegatedsection';
     }
-
 }

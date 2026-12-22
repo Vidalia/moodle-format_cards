@@ -48,7 +48,7 @@ function format_cards_tidy_orphaned_images(?progress_bar $progress = null): void
     );
 
     $filerecords = array_map(
-        function($record) use ($filestorage) {
+        function ($record) use ($filestorage) {
             return new stored_file($filestorage, $record);
         },
         $filerecords
@@ -78,4 +78,67 @@ function format_cards_tidy_orphaned_images(?progress_bar $progress = null): void
 
         $progress?->update(++$i, $count, "");
     }
+}
+
+/**
+ * Converts courses to the cards format
+ *
+ * The site course and courses already in the cards format are never converted. A course that cannot be updated is
+ * reported with mtrace() and skipped.
+ *
+ * @param array $courseids Only convert these courses; all courses when empty
+ * @param string $fromformat Only convert courses in this format; any format when empty
+ * @param progress_bar|null $progress
+ * @return int[] The ids of the converted courses
+ * @throws dml_exception
+ */
+function format_cards_convert_courses(array $courseids = [], string $fromformat = '', ?progress_bar $progress = null): array {
+    global $CFG, $DB;
+
+    require_once("$CFG->dirroot/course/lib.php");
+    require_once(__DIR__ . "/lib.php");
+
+    $select = [
+        'format != :cards_format',
+        'id != :site_id',
+    ];
+    $params = [
+        'cards_format' => 'cards',
+        'site_id' => SITEID,
+    ];
+
+    if ($courseids) {
+        [$sql, $inparams] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
+        $select[] = "id $sql";
+        $params = array_merge($params, $inparams);
+    }
+
+    if ($fromformat) {
+        $select[] = 'format = :course_format';
+        $params['course_format'] = $fromformat;
+    }
+
+    $courses = $DB->get_records_select('course', implode(' AND ', $select), $params);
+
+    $converted = [];
+    $i = 0;
+    $count = count($courses);
+
+    foreach ($courses as $course) {
+        $course->format = 'cards';
+        $course->section0 = FORMAT_CARDS_USEDEFAULT;
+        $course->cardorientation = FORMAT_CARDS_USEDEFAULT;
+
+        try {
+            update_course($course);
+            $converted[] = (int) $course->id;
+            $progress?->update(++$i, $count, "Updated format for $course->shortname");
+        } catch (moodle_exception $e) {
+            mtrace($e->getMessage());
+            mtrace($e->getTraceAsString());
+            $progress?->update(++$i, $count, "Failed to update format for $course->shortname");
+        }
+    }
+
+    return $converted;
 }

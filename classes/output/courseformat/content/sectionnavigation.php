@@ -44,7 +44,6 @@ use stdClass;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class sectionnavigation extends sectionnavigation_base {
-
     /**
      * Get the template path
      *
@@ -179,7 +178,6 @@ class sectionnavigation extends sectionnavigation_base {
         // Now we have the course module, we can find the parent section by querying course_sections for the
         // section where the sequence contains the current section's cmid.
         foreach ($modinfo->get_section_info_all() as $sectioninfo) {
-
             $sequencecmids = explode(',', $sectioninfo->sequence);
             foreach ($sequencecmids as $i => $cmid) {
                 if ((int) $cmid !== (int) $currentsectioncm->id) {
@@ -196,7 +194,7 @@ class sectionnavigation extends sectionnavigation_base {
             }
 
             $data->hasparent = $sectioninfo->uservisible;
-            $data->parenturl = $this->format->get_view_url($sectioninfo,  [ 'navigation' => true ]);
+            $data->parenturl = $this->format->get_view_url($sectioninfo, [ 'navigation' => true ]);
             $data->parentname = $sectioninfo->name;
             $data->parenthidden = !$sectioninfo->visible;
 

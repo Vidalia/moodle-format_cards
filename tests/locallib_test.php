@@ -32,6 +32,7 @@ require_once($CFG->dirroot . '/course/format/cards/locallib.php');
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 #[\PHPUnit\Framework\Attributes\CoversFunction('format_cards_tidy_orphaned_images')]
+#[\PHPUnit\Framework\Attributes\CoversFunction('format_cards_convert_courses')]
 final class locallib_test extends \advanced_testcase {
     /**
      * Stores a card image for a section.
@@ -138,5 +139,153 @@ final class locallib_test extends \advanced_testcase {
         format_cards_tidy_orphaned_images();
 
         $this->assertEquals([], $this->get_sections_with_images());
+    }
+
+    /**
+     * Creates the courses for the conversion tests.
+     *
+     * @return int[] Course ids by name: topics1, topics2, weeks and cards.
+     */
+    private function create_courses_to_convert(): array {
+        $generator = $this->getDataGenerator();
+        $ids = [];
+        foreach (['topics1' => 'topics', 'topics2' => 'topics', 'weeks' => 'weeks', 'cards' => 'cards'] as $name => $format) {
+            $ids[$name] = (int) $generator->create_course(['format' => $format, 'shortname' => $name])->id;
+        }
+        return $ids;
+    }
+
+    /**
+     * Returns the format of every course, site course included.
+     *
+     * @return string[] Format by course id.
+     */
+    private function get_formats(): array {
+        global $DB;
+        return $DB->get_records_menu('course', null, 'id', 'id, format');
+    }
+
+    /**
+     * Without filters, every course is converted except the site course and the cards courses.
+     */
+    public function test_convert_courses_all(): void {
+        $this->resetAfterTest();
+        $ids = $this->create_courses_to_convert();
+        $before = $this->get_formats();
+        // A course that fails to convert is reported with mtrace(): trying the site course would print an error.
+        $this->expectOutputString('');
+
+        $converted = format_cards_convert_courses();
+
+        sort($converted);
+        $this->assertEquals([$ids['topics1'], $ids['topics2'], $ids['weeks']], $converted);
+        $formats = $this->get_formats();
+        $this->assertEquals($before[SITEID], $formats[SITEID]);
+        foreach ($ids as $id) {
+            $this->assertEquals('cards', $formats[$id]);
+        }
+    }
+
+    /**
+     * The converted courses use the site defaults for the general section and the card orientation.
+     */
+    public function test_convert_courses_sets_default_options(): void {
+        $this->resetAfterTest();
+        $ids = $this->create_courses_to_convert();
+
+        format_cards_convert_courses([$ids['topics1']]);
+
+        $options = course_get_format($ids['topics1'])->get_format_options();
+        $this->assertEquals(FORMAT_CARDS_USEDEFAULT, $options['section0']);
+        $this->assertEquals(FORMAT_CARDS_USEDEFAULT, $options['cardorientation']);
+    }
+
+    /**
+     * With course ids, only those courses are converted.
+     */
+    public function test_convert_courses_by_id(): void {
+        $this->resetAfterTest();
+        $ids = $this->create_courses_to_convert();
+
+        // The ids come from the command line as strings; a cards course in the list is left alone.
+        $converted = format_cards_convert_courses([(string) $ids['topics2'], (string) $ids['weeks'], (string) $ids['cards']]);
+
+        sort($converted);
+        $this->assertEquals([$ids['topics2'], $ids['weeks']], $converted);
+        $this->assertEquals('topics', $this->get_formats()[$ids['topics1']]);
+    }
+
+    /**
+     * With a format, only the courses in that format are converted.
+     */
+    public function test_convert_courses_by_format(): void {
+        $this->resetAfterTest();
+        $ids = $this->create_courses_to_convert();
+
+        $converted = format_cards_convert_courses([], 'topics');
+
+        sort($converted);
+        $this->assertEquals([$ids['topics1'], $ids['topics2']], $converted);
+        $this->assertEquals('weeks', $this->get_formats()[$ids['weeks']]);
+    }
+
+    /**
+     * Course ids and format together must both match.
+     */
+    public function test_convert_courses_by_id_and_format(): void {
+        $this->resetAfterTest();
+        $ids = $this->create_courses_to_convert();
+
+        $converted = format_cards_convert_courses([$ids['topics1'], $ids['weeks']], 'topics');
+
+        $this->assertEquals([$ids['topics1']], $converted);
+        $formats = $this->get_formats();
+        $this->assertEquals('topics', $formats[$ids['topics2']]);
+        $this->assertEquals('weeks', $formats[$ids['weeks']]);
+    }
+
+    /**
+     * The progress bar is updated once per converted course.
+     */
+    public function test_convert_courses_with_progress_bar(): void {
+        $this->resetAfterTest();
+        $this->create_courses_to_convert();
+
+        $progress = $this->getMockBuilder(\progress_bar::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['update'])
+            ->getMock();
+        $counters = [];
+        $messages = [];
+        $progress->expects($this->exactly(2))->method('update')
+            ->willReturnCallback(function ($done, $total, $message) use (&$counters, &$messages): void {
+                $counters[] = "$done/$total";
+                $messages[] = $message;
+            });
+
+        format_cards_convert_courses([], 'topics', $progress);
+
+        // The courses are not sorted, so only the counters follow a fixed order.
+        $this->assertEquals(['1/2', '2/2'], $counters);
+        sort($messages);
+        $this->assertEquals(['Updated format for topics1', 'Updated format for topics2'], $messages);
+    }
+
+    /**
+     * When no course matches, nothing changes and the progress bar is not used.
+     */
+    public function test_convert_courses_without_matches(): void {
+        $this->resetAfterTest();
+        $this->create_courses_to_convert();
+        $before = $this->get_formats();
+
+        $progress = $this->getMockBuilder(\progress_bar::class)
+            ->disableOriginalConstructor()
+            ->onlyMethods(['update'])
+            ->getMock();
+        $progress->expects($this->never())->method('update');
+
+        $this->assertEquals([], format_cards_convert_courses([], 'social', $progress));
+        $this->assertEquals($before, $this->get_formats());
     }
 }

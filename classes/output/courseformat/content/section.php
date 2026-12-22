@@ -98,8 +98,10 @@ class section extends section_base {
         $data = parent::export_for_template($output);
         $data->classes = [];
 
-        if (object_property_exists($data, "hiddenfromstudents")
-            && $data->hiddenfromstudents) {
+        if (
+            object_property_exists($data, "hiddenfromstudents")
+            && $data->hiddenfromstudents
+        ) {
             $data->classes[] = "hiddenfromstudents";
         }
 
@@ -156,7 +158,8 @@ class section extends section_base {
                     ),
                     250,
                     true,
-                    '&hellip;');
+                    '&hellip;'
+                );
             } else {
                 $data->summary->summarytext = '';
             }
@@ -237,10 +240,12 @@ class section extends section_base {
             // Finally, figure out if the user has completed this course module.
             $completiondata = $completioninfo->get_data($cminfo, true);
 
-            if (in_array(
-                $completiondata->completionstate,
-                [ COMPLETION_COMPLETE, COMPLETION_COMPLETE_PASS ]
-            )) {
+            if (
+                in_array(
+                    $completiondata->completionstate,
+                    [ COMPLETION_COMPLETE, COMPLETION_COMPLETE_PASS ]
+                )
+            ) {
                 $completed++;
             }
         }
@@ -316,5 +321,4 @@ class section extends section_base {
             ];
         }
     }
-
 }

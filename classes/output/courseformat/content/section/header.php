@@ -44,7 +44,6 @@ use stored_file;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class header extends header_base {
-
     /**
      * In-process cache of section images
      *
@@ -137,7 +136,8 @@ class header extends header_base {
             $filestorage = get_file_storage();
 
             try {
-                $files = $filestorage->get_area_files($context->id,
+                $files = $filestorage->get_area_files(
+                    $context->id,
                     'format_cards',
                     FORMAT_CARDS_FILEAREA_IMAGE,
                     false,

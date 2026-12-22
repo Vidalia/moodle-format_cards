@@ -148,5 +148,4 @@ class content extends content_base {
             $data->sectionreturn = $singlesection;
         }
     }
-
 }

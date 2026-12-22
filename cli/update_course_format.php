@@ -27,18 +27,18 @@ define('CLI_SCRIPT', true);
 
 require(__DIR__ . '/../../../../config.php');
 
-global $CFG, $DB;
+global $CFG;
 
 require_once("$CFG->libdir/clilib.php");
-require_once("$CFG->dirroot/course/lib.php");
-require_once("$CFG->dirroot/course/format/cards/lib.php");
+require_once("$CFG->dirroot/course/format/cards/locallib.php");
 
-list($options, $unrecognized) = cli_get_params(
+[$options, $unrecognized] = cli_get_params(
     [
         'help' => false,
         'course' => '',
         'course-format' => '',
-    ], [
+    ],
+    [
         'h' => 'help',
     ]
 );
@@ -58,50 +58,13 @@ sudo -u www-data /usr/bin/php update_course_format.php --course-format=topics
 help;
 
     exit(0);
-
 }
-
-$courses = [];
-$select = [
-    'format != :cards_format',
-    'id != :site_id',
-];
-$params = [
-    'cards_format' => 'cards',
-    'site_id' => SITEID,
-];
-
-if ($options['course']) {
-    $courseids = explode(',', $options['course']);
-
-    list($sql, $inparams) = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
-    $select[] = "id $sql";
-    $params = array_merge($params, $inparams);
-}
-
-if ($options['course-format']) {
-    $select[] = 'format = :course_format';
-    $params['course_format'] = $options['course-format'];
-}
-
-$courses = $DB->get_records_select('course', implode(' AND ', $select), $params);
 
 $progress = new progress_bar();
 $progress->create();
-$i = 0;
-$count = count($courses);
 
-foreach ($courses as $course) {
-    $course->format = 'cards';
-    $course->section0 = FORMAT_CARDS_USEDEFAULT;
-    $course->cardorientation = FORMAT_CARDS_USEDEFAULT;
-
-    try {
-        update_course($course);
-        $progress->update(++$i, $count, "Updated format for $course->shortname");
-    } catch (moodle_exception $e) {
-        mtrace($e->getMessage());
-        mtrace($e->getTraceAsString());
-        $progress->update(++$i, $count, "Failed to update format for $course->shortname");
-    }
-}
+format_cards_convert_courses(
+    $options['course'] ? explode(',', $options['course']) : [],
+    $options['course-format'],
+    $progress
+);

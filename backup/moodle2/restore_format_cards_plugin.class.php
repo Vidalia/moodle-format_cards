@@ -29,7 +29,6 @@ require_once(__DIR__ . "/../../lib.php");
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class restore_format_cards_plugin extends restore_format_plugin {
-
     /**
      * The structure format_cards adds to the backup file is completely irrelevant, as the format doesn't add its
      * own tables and just re-uses data from the course_sections, course_section_options, and files tables
@@ -42,9 +41,10 @@ class restore_format_cards_plugin extends restore_format_plugin {
 
         // If we're backing up into an existing course, but want to empty it out first,
         // make sure we delete all the section breaks before continuing.
-        if ($target == backup::TARGET_CURRENT_DELETING
-            || $target == backup::TARGET_EXISTING_DELETING) {
-
+        if (
+            $target == backup::TARGET_CURRENT_DELETING
+            || $target == backup::TARGET_EXISTING_DELETING
+        ) {
             $breaks = section_break::get_breaks_for_course($this->step->get_task()->get_courseid());
 
             foreach ($breaks as $break) {
@@ -119,9 +119,11 @@ class restore_format_cards_plugin extends restore_format_plugin {
         global $DB;
         $data = $this->connectionpoint->get_data();
 
-        if (!isset($data['path'])
+        if (
+            !isset($data['path'])
             || $data['path'] != "/section"
-            || !isset($data['tags']['id'])) {
+            || !isset($data['tags']['id'])
+        ) {
             return;
         }
 
@@ -202,7 +204,8 @@ class restore_format_cards_plugin extends restore_format_plugin {
             // If the IDs are different but the content is the same, delete all the restored
             // images and just leave it.
             if ($restoredimage->get_contenthash() == $existingimage->get_contenthash()) {
-                $filestorage->delete_area_files($context->id,
+                $filestorage->delete_area_files(
+                    $context->id,
                     'format_cards',
                     FORMAT_CARDS_FILEAREA_IMAGE,
                     $oldsectionid
@@ -224,7 +227,8 @@ class restore_format_cards_plugin extends restore_format_plugin {
         } else {
             // Otherwise, delete all file records for the old section we restored to
             // keep things tidy.
-            $filestorage->delete_area_files($context->id,
+            $filestorage->delete_area_files(
+                $context->id,
                 'format_cards',
                 FORMAT_CARDS_FILEAREA_IMAGE,
                 $oldsectionid

@@ -35,12 +35,14 @@ if ($hassiteconfig) {
         get_string('settings:name', 'format_cards')
     );
 
-    $settings->add(new admin_setting_heading('format_cards_defaults',
+    $settings->add(new admin_setting_heading(
+        'format_cards_defaults',
         get_string('settings:defaults', 'format_cards'),
         get_string('settings:defaults:description', 'format_cards')
     ));
 
-    $settings->add(new admin_setting_configselect('format_cards/section0',
+    $settings->add(new admin_setting_configselect(
+        'format_cards/section0',
         get_string('form:course:section0', 'format_cards'),
         get_string('form:course:section0_help', 'format_cards'),
         FORMAT_CARDS_SECTION0_COURSEPAGE,
@@ -50,7 +52,8 @@ if ($hassiteconfig) {
         ]
     ));
 
-    $settings->add(new admin_setting_configselect('format_cards/sectionnavigation',
+    $settings->add(new admin_setting_configselect(
+        'format_cards/sectionnavigation',
         get_string('form:course:sectionnavigation', 'format_cards'),
         get_string('form:course:sectionnavigation_help', 'format_cards'),
         $PAGE->theme->usescourseindex ? FORMAT_CARDS_SECTIONNAVIGATION_NONE : FORMAT_CARDS_SECTIONNAVIGATION_BOTH,
@@ -62,7 +65,8 @@ if ($hassiteconfig) {
         ]
     ));
 
-    $settings->add(new admin_setting_configselect('format_cards/sectionnavigationhome',
+    $settings->add(new admin_setting_configselect(
+        'format_cards/sectionnavigationhome',
         get_string('form:course:sectionnavigationhome', 'format_cards'),
         get_string('form:course:sectionnavigationhome_help', 'format_cards'),
         FORMAT_CARDS_SECTIONNAVIGATIONHOME_HIDE,
@@ -72,7 +76,8 @@ if ($hassiteconfig) {
         ]
     ));
 
-    $settings->add(new admin_setting_configselect('format_cards/cardorientation',
+    $settings->add(new admin_setting_configselect(
+        'format_cards/cardorientation',
         get_string('form:course:cardorientation', 'format_cards'),
         '',
         FORMAT_CARDS_ORIENTATION_VERTICAL,
@@ -83,7 +88,8 @@ if ($hassiteconfig) {
         ]
     ));
 
-    $settings->add(new admin_setting_configselect('format_cards/showsummary',
+    $settings->add(new admin_setting_configselect(
+        'format_cards/showsummary',
         get_string('form:course:showsummary', 'format_cards'),
         '',
         FORMAT_CARDS_SHOWSUMMARY_SHOW,
@@ -93,7 +99,8 @@ if ($hassiteconfig) {
         ]
     ));
 
-    $settings->add(new admin_setting_configselect('format_cards/showprogress',
+    $settings->add(new admin_setting_configselect(
+        'format_cards/showprogress',
         get_string('form:course:showprogress', 'format_cards'),
         '',
         FORMAT_CARDS_SHOWPROGRESS_SHOW,
@@ -103,7 +110,8 @@ if ($hassiteconfig) {
         ]
     ));
 
-    $settings->add(new admin_setting_configselect('format_cards/progressformat',
+    $settings->add(new admin_setting_configselect(
+        'format_cards/progressformat',
         get_string('form:course:progressformat', 'format_cards'),
         '',
         FORMAT_CARDS_PROGRESSFORMAT_PERCENTAGE,
@@ -113,7 +121,8 @@ if ($hassiteconfig) {
         ]
     ));
 
-    $settings->add(new admin_setting_configselect('format_cards/subsectionsascards',
+    $settings->add(new admin_setting_configselect(
+        'format_cards/subsectionsascards',
         get_string('form:course:subsectionsascards', 'format_cards'),
         '',
         FORMAT_CARDS_SUBSECTIONS_AS_ACTIVITIES,

@@ -23,7 +23,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class behat_format_cards extends behat_base {
-
     /**
      * Add the "section card" named selector
      *
@@ -34,7 +33,7 @@ final class behat_format_cards extends behat_base {
             new behat_component_named_selector('card', [
 
                 // Search for a card by its section title.
-                "//li[contains(@class, 'dashboard-card')][@data-for='section']".
+                "//li[contains(@class, 'dashboard-card')][@data-for='section']" .
                 "[.//h3[@class='card-title'][contains(., %locator%)]]",
 
                 // Or search for a card by its position.

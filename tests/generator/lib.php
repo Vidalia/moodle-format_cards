@@ -25,7 +25,6 @@ use format_cards\section_break;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class format_cards_generator extends testing_module_generator {
-
     /**
      * Creates a new section break
      *
@@ -49,5 +48,4 @@ final class format_cards_generator extends testing_module_generator {
         $break = new section_break(0, (object) $data);
         $break->save();
     }
-
 }

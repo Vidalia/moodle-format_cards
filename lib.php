@@ -66,7 +66,6 @@ define('FORMAT_CARDS_IMAGE_MAXHEIGHT', 500);
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class format_cards extends format_topics {
-
     /**
      * @var null|int
      */
@@ -158,7 +157,8 @@ class format_cards extends format_topics {
                             FORMAT_CARDS_USEDEFAULT => new lang_string(
                                 'form:course:usedefault',
                                 'format_cards',
-                                $options[$default]),
+                                $options[$default]
+                            ),
                         ],
                         $options
                     ),
@@ -375,7 +375,6 @@ class format_cards extends format_topics {
     #[\Override]
     public function inplace_editable_update_section_name($section, $itemtype, $newvalue): inplace_editable {
         if ($itemtype === 'sectionbreak') {
-
             $context = context_course::instance($section->course);
             \core_external\external_api::validate_context($context);
 
@@ -450,11 +449,13 @@ class format_cards extends format_topics {
         global $DB;
 
         if (!is_object($section)) {
-            $section = $DB->get_record('course_sections',
+            $section = $DB->get_record(
+                'course_sections',
                 [
                     'course' => $this->get_courseid(),
                     'section' => $section,
-                ]);
+                ]
+            );
         }
 
         $filestorage = get_file_storage();
@@ -673,7 +674,7 @@ class format_cards extends format_topics {
                 throw new moodle_exception('editimage:resizefailed', 'format_cards');
             }
 
-            // resize_image() always returns a PNG image, so the file name must say so.
+            // The resize_image() function always returns a PNG image, so the file name must say so.
             $filename = pathinfo($originalimage->get_filename(), PATHINFO_FILENAME) . '.png';
             $filerecord = [
                 'contextid' => $originalimage->get_contextid(),
@@ -718,8 +719,14 @@ class format_cards extends format_topics {
 
         $context = context_course::instance($this->get_courseid());
         $storage = get_file_storage();
-        $images = $storage->get_area_files($context->id, 'format_cards', FORMAT_CARDS_FILEAREA_IMAGE,
-            $originalsection->id, 'itemid, filepath, filename', false);
+        $images = $storage->get_area_files(
+            $context->id,
+            'format_cards',
+            FORMAT_CARDS_FILEAREA_IMAGE,
+            $originalsection->id,
+            'itemid, filepath, filename',
+            false
+        );
 
         foreach ($images as $image) {
             $storage->create_file_from_storedfile(['itemid' => $newsection->id], $image);
@@ -776,7 +783,9 @@ function format_cards_inplace_editable($itemtype, $itemid, $newvalue) {
 
     $section = $DB->get_record_sql(
         'SELECT s.* FROM {course_sections} s JOIN {course} c ON s.course = c.id WHERE s.id = ? AND c.format = ?',
-        [$itemid, 'cards'], MUST_EXIST);
+        [$itemid, 'cards'],
+        MUST_EXIST
+    );
     return course_get_format($section->course)->inplace_editable_update_section_name($section, $itemtype, $newvalue);
 }
 
@@ -794,13 +803,15 @@ function format_cards_inplace_editable($itemtype, $itemid, $newvalue) {
  * @throws coding_exception
  * @throws moodle_exception
  */
-function format_cards_pluginfile(stdClass $course,
-                                 ?stdClass $coursemodule,
-                                 context $context,
-                                 string $filearea,
-                                 array $args,
-                                 $forcedownload,
-                                 array $options = []) {
+function format_cards_pluginfile(
+    stdClass $course,
+    ?stdClass $coursemodule,
+    context $context,
+    string $filearea,
+    array $args,
+    $forcedownload,
+    array $options = []
+) {
     // Card images are only stored in the course context.
     if ($context->contextlevel != CONTEXT_COURSE || $filearea != FORMAT_CARDS_FILEAREA_IMAGE) {
         send_file_not_found();

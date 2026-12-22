@@ -31,7 +31,6 @@ use stdClass;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class renderer extends section_renderer {
-
     /**
      * Generate the section title, wraps it in a link to the section page if page is to be displayed on a separate page.
      *
@@ -68,6 +67,4 @@ class renderer extends section_renderer {
         $output = new section($format, $section);
         return $this->render($output);
     }
-
-
 }

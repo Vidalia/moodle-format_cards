@@ -38,7 +38,6 @@ use stdClass;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class cm extends cm_base {
-
     /**
      * Appends the indentation level of a course module to the template
      *
@@ -59,6 +58,4 @@ class cm extends cm_base {
 
         return $result;
     }
-
-
 }

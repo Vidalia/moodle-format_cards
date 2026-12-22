@@ -35,7 +35,6 @@ use context_course;
  * @see        \format_topics\courseformat\stateactions
  */
 class stateactions extends stateactions_base {
-
     /**
      * Highlight course section.
      *
