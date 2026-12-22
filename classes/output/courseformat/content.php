@@ -26,6 +26,7 @@
 namespace format_cards\output\courseformat;
 
 use coding_exception;
+use context_course;
 use format_topics\output\courseformat\content as content_base;
 use moodle_exception;
 use renderer_base;
@@ -77,6 +78,33 @@ class content extends content_base {
         $data->userisediting = $PAGE->user_is_editing();
 
         $data->subsectionsascards = $this->format->get_format_option("subsectionsascards") == FORMAT_CARDS_SUBSECTIONS_AS_CARDS;
+
+        $animations = [
+            FORMAT_CARDS_ANIMATIONS_SUBTLE => 'subtle',
+            FORMAT_CARDS_ANIMATIONS_FULL => 'full',
+        ];
+        $data->animations = $animations[(int) $this->format->get_format_option('animations')] ?? '';
+        $rootclasses = $data->subsectionsascards ? ['subsectionsascards'] : [];
+        if ($data->animations) {
+            array_push($rootclasses, 'format-cards-animated', 'format-cards-animated-' . $data->animations);
+        }
+        $data->rootclasses = implode(' ', $rootclasses);
+
+        $data->courseid = $this->format->get_courseid();
+        $data->cancustomise = has_capability('format/cards:customise', context_course::instance($data->courseid));
+        $data->customisebutton = $data->cancustomise && !$singlesection;
+        $data->autocustomise = $data->cancustomise && optional_param('fccustomise', 0, PARAM_BOOL);
+        if ($data->cancustomise) {
+            // Site defaults, for the preview and the fields shown with the options left on "Use default".
+            $defaults = get_config('format_cards');
+            $data->customisedefaults = json_encode([
+                'cardorientation' => (int) ($defaults->cardorientation ?? FORMAT_CARDS_ORIENTATION_VERTICAL),
+                'coverstyle' => (int) ($defaults->coverstyle ?? FORMAT_CARDS_COVER_PATTERN),
+                'coverpalette' => (int) ($defaults->coverpalette ?? FORMAT_CARDS_PALETTE_LEGACY),
+                'showprogress' => (int) ($defaults->showprogress ?? FORMAT_CARDS_SHOWPROGRESS_SHOW),
+                'sectionnavigation' => (int) ($defaults->sectionnavigation ?? FORMAT_CARDS_SECTIONNAVIGATION_BOTH),
+            ]);
+        }
 
         if (!$singlesection) {
             return $data;

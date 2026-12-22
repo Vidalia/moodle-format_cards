@@ -56,6 +56,18 @@ define('FORMAT_CARDS_SECTIONNAVIGATIONHOME_SHOW', '2');
 define('FORMAT_CARDS_SUBSECTIONS_AS_CARDS', 1);
 define('FORMAT_CARDS_SUBSECTIONS_AS_ACTIVITIES', 2);
 define('FORMAT_CARDS_IMAGE_MAXHEIGHT', 500);
+define('FORMAT_CARDS_COVER_PATTERN', 1);
+define('FORMAT_CARDS_COVER_GRADIENT', 2);
+define('FORMAT_CARDS_COVER_GLASS', 3);
+define('FORMAT_CARDS_COVER_SOLID', 4);
+define('FORMAT_CARDS_COVER_NUMBER', 5);
+define('FORMAT_CARDS_PALETTE_LEGACY', 1);
+define('FORMAT_CARDS_PALETTE_THEME', 2);
+define('FORMAT_CARDS_PALETTE_RAINBOW', 3);
+define('FORMAT_CARDS_PALETTE_CUSTOM', 4);
+define('FORMAT_CARDS_ANIMATIONS_NONE', 1);
+define('FORMAT_CARDS_ANIMATIONS_SUBTLE', 2);
+define('FORMAT_CARDS_ANIMATIONS_FULL', 3);
 
 /**
  * Course format main class
@@ -237,6 +249,34 @@ class format_cards extends format_topics {
 
         $options['subsectionsascards'] = $createselect('subsectionsascards', $subsectionoptions, $defaults->subsectionsascards);
 
+        $options['coverstyle'] = $createselect(
+            'coverstyle',
+            self::cover_style_options(),
+            $defaults->coverstyle ?? FORMAT_CARDS_COVER_PATTERN,
+            true
+        );
+        $options['coverpalette'] = $createselect(
+            'coverpalette',
+            self::cover_palette_options(),
+            $defaults->coverpalette ?? FORMAT_CARDS_PALETTE_LEGACY,
+            true
+        );
+        $options['covercolour'] = [
+            'default' => '',
+            'type' => PARAM_TEXT,
+            'label' => new lang_string('form:course:covercolour', 'format_cards'),
+            'element_type' => 'text',
+            'element_attributes' => [['size' => 8, 'maxlength' => 7, 'placeholder' => '#0f6cbf', 'data-fc-colour' => 1]],
+            'help' => 'form:course:covercolour',
+            'help_component' => 'format_cards',
+        ];
+        $options['animations'] = $createselect(
+            'animations',
+            self::animation_options(),
+            $defaults->animations ?? FORMAT_CARDS_ANIMATIONS_NONE,
+            true
+        );
+
         return $options;
     }
 
@@ -290,7 +330,64 @@ class format_cards extends format_topics {
             'element_type' => 'hidden',
         ];
 
+        // Edited from the "Customise cards" form.
+        $options['covericon'] = [
+            'default' => '',
+            'type' => PARAM_ALPHANUMEXT,
+            'label' => new lang_string('form:section:covericon', 'format_cards'),
+            'element_type' => 'hidden',
+        ];
+
+        $options['sectioncolour'] = [
+            'default' => '',
+            'type' => PARAM_TEXT,
+            'label' => new lang_string('form:section:sectioncolour', 'format_cards'),
+            'element_type' => 'hidden',
+        ];
+
         return $options;
+    }
+
+    /**
+     * Names of the cover styles.
+     *
+     * @return lang_string[]
+     */
+    public static function cover_style_options(): array {
+        return [
+            FORMAT_CARDS_COVER_PATTERN => new lang_string('form:course:coverstyle:pattern', 'format_cards'),
+            FORMAT_CARDS_COVER_GRADIENT => new lang_string('form:course:coverstyle:gradient', 'format_cards'),
+            FORMAT_CARDS_COVER_GLASS => new lang_string('form:course:coverstyle:glass', 'format_cards'),
+            FORMAT_CARDS_COVER_SOLID => new lang_string('form:course:coverstyle:solid', 'format_cards'),
+            FORMAT_CARDS_COVER_NUMBER => new lang_string('form:course:coverstyle:number', 'format_cards'),
+        ];
+    }
+
+    /**
+     * Names of the cover palettes.
+     *
+     * @return lang_string[]
+     */
+    public static function cover_palette_options(): array {
+        return [
+            FORMAT_CARDS_PALETTE_LEGACY => new lang_string('form:course:coverpalette:legacy', 'format_cards'),
+            FORMAT_CARDS_PALETTE_THEME => new lang_string('form:course:coverpalette:theme', 'format_cards'),
+            FORMAT_CARDS_PALETTE_RAINBOW => new lang_string('form:course:coverpalette:rainbow', 'format_cards'),
+            FORMAT_CARDS_PALETTE_CUSTOM => new lang_string('form:course:coverpalette:custom', 'format_cards'),
+        ];
+    }
+
+    /**
+     * Names of the animation levels.
+     *
+     * @return lang_string[]
+     */
+    public static function animation_options(): array {
+        return [
+            FORMAT_CARDS_ANIMATIONS_NONE => new lang_string('form:course:animations:none', 'format_cards'),
+            FORMAT_CARDS_ANIMATIONS_SUBTLE => new lang_string('form:course:animations:subtle', 'format_cards'),
+            FORMAT_CARDS_ANIMATIONS_FULL => new lang_string('form:course:animations:full', 'format_cards'),
+        ];
     }
 
     /**
@@ -495,6 +592,10 @@ class format_cards extends format_topics {
             $hiddenvalues[] = FORMAT_CARDS_USEDEFAULT;
         }
         $mform->hideIf('progressformat', 'showprogress', 'in', $hiddenvalues);
+
+        if (!$forsection && $mform->elementExists('covercolour')) {
+            $mform->hideIf('covercolour', 'coverpalette', 'neq', FORMAT_CARDS_PALETTE_CUSTOM);
+        }
 
         return $elements;
     }
@@ -762,6 +863,28 @@ class format_cards extends format_topics {
         $sectioninfo = get_fast_modinfo($courseid)->get_section_info($sectionnum, MUST_EXIST);
         $sectionactions->set_marker($sectioninfo, true);
     }
+}
+
+/**
+ * Adds the "Customise cards" link to the course menu, for the users who can customise the cards.
+ *
+ * @param navigation_node $navigation
+ * @param stdClass $course
+ * @param context $context
+ * @return void
+ */
+function format_cards_extend_navigation_course(navigation_node $navigation, stdClass $course, context $context) {
+    if ($course->format !== 'cards' || !has_capability('format/cards:customise', $context)) {
+        return;
+    }
+    $navigation->add(
+        get_string('customise', 'format_cards'),
+        new moodle_url('/course/view.php', ['id' => $course->id, 'fccustomise' => 1]),
+        navigation_node::TYPE_SETTING,
+        null,
+        'format_cards_customise',
+        new pix_icon('i/settings', '')
+    );
 }
 
 /**

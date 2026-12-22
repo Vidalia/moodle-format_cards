@@ -117,11 +117,15 @@
 .format-cards .course-content .format-cards-deck .card .card-header .card-title,
 .format-cards .course-content .format-cards-deck .card .card-header a,
 .format-cards .course-content .format-cards-deck .card .card-header .summary {
+    /* The title and the summary are on a dark band: the theme link colours must not apply. */
+    /* stylelint-disable-next-line declaration-no-important */
     color: #fff !important;
 }
 
 .format-cards .course-content .format-cards-deck .card .card-header .summary {
     display: inline-block;
+    /* Fallback above for the browsers without -webkit-box. */
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties */
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 4;
@@ -251,4 +255,409 @@
 
 .format-cards .course-content .section-item .activity:first-of-type {
     border: none;
+}
+
+/* "Customise cards" button. */
+.format-cards .format-cards-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: .75rem;
+}
+
+.format-cards .format-cards-customise {
+    border-radius: 2rem;
+}
+
+/* Default covers of the sections without an image. */
+.format-cards-cover {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: var(--fc-fg, #fff);
+    background: var(--fc-c1, #0f6cbf);
+}
+
+.format-cards-cover-gradient {
+    background:
+        radial-gradient(circle at 85% 15%, rgba(255, 255, 255, .25), transparent 45%),
+        linear-gradient(135deg, var(--fc-c1), var(--fc-c2));
+    justify-content: flex-end;
+    align-items: flex-start;
+}
+
+.format-cards-cover-gradient .format-cards-cover-icon {
+    font-size: 6rem;
+    opacity: .35;
+    margin: 1rem 1.25rem 0 0;
+    transform: rotate(-12deg);
+}
+
+.format-cards-cover-glass {
+    background:
+        radial-gradient(circle at 20% 25%, var(--fc-c2) 0, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(255, 255, 255, .35) 0, transparent 35%),
+        radial-gradient(circle at 70% 15%, var(--fc-c1) 0, transparent 45%),
+        linear-gradient(160deg, var(--fc-c1), var(--fc-c2));
+}
+
+.format-cards-cover-glass .format-cards-cover-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 6rem;
+    height: 6rem;
+    margin-bottom: 35%;
+    border-radius: 50%;
+    font-size: 2.6rem;
+    background: rgba(255, 255, 255, .18);
+    border: 1px solid rgba(255, 255, 255, .35);
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .15);
+    backdrop-filter: blur(6px);
+}
+
+.format-cards-cover-solid .format-cards-cover-icon {
+    font-size: 4rem;
+    margin-bottom: 35%;
+    opacity: .9;
+}
+
+.format-cards-cover .format-cards-cover-numeral {
+    font-size: 7rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 30%;
+    letter-spacing: -.05em;
+    opacity: .9;
+    text-shadow: 0 .25rem 1rem rgba(0, 0, 0, .15);
+}
+
+.format-cards-cover.format-cards-cover-number {
+    background: linear-gradient(135deg, var(--fc-c1), var(--fc-c2));
+}
+
+.format-cards-cover-pattern {
+    background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, .12) 0 12px, transparent 12px 24px),
+        var(--fc-c1);
+}
+
+.format-cards-cover-pattern .format-cards-cover-icon {
+    display: none;
+}
+
+/* Horizontal cards: the title covers most of the card, so the cover content goes to the top right corner. */
+.format-cards .card-horizontal .format-cards-cover {
+    align-items: flex-start;
+    justify-content: flex-end;
+}
+
+.format-cards .card-horizontal .format-cards-cover-gradient .format-cards-cover-icon {
+    font-size: 3.5rem;
+    margin: .6rem .9rem 0 0;
+}
+
+.format-cards .card-horizontal .format-cards-cover-glass .format-cards-cover-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    margin: .6rem .75rem 0 0;
+    font-size: 1.5rem;
+}
+
+.format-cards .card-horizontal .format-cards-cover-solid .format-cards-cover-icon {
+    font-size: 2.5rem;
+    margin: .6rem .9rem 0 0;
+}
+
+.format-cards .card-horizontal .format-cards-cover .format-cards-cover-numeral {
+    font-size: 3.5rem;
+    margin: .4rem .9rem 0 0;
+}
+
+/* Animations. Only transform and opacity move, and nothing moves with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+    .format-cards-animated .format-cards-deck > li.card {
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .format-cards-animated .format-cards-deck > li.card:hover,
+    .format-cards-animated .format-cards-deck > li.card:focus-within {
+        transform: translateY(-4px);
+        box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .18);
+    }
+
+    .format-cards-animated .format-cards-deck > li.card:hover .card-main-content .card-img-top,
+    .format-cards-animated .format-cards-deck > li.card .card-main-content:focus-visible .card-img-top {
+        transform: scale(1.05);
+    }
+
+    .format-cards-animated .format-cards-cover-icon {
+        transition: transform .4s ease;
+    }
+
+    .format-cards-animated .format-cards-deck > li.card:hover .format-cards-cover-icon {
+        animation: format-cards-float 2.4s ease-in-out infinite;
+    }
+
+    .format-cards-animated-page .format-cards-popover.show {
+        animation: format-cards-pop-in .18s ease-out;
+    }
+
+    /* Full: entrance, progress ring, celebration and opening. */
+    .format-cards-animated-full.format-cards-entrance .format-cards-deck > li.card {
+        opacity: 0;
+    }
+
+    /* Backwards, not both: once it has entered, the card must rise on hover again. */
+    .format-cards-animated-full.format-cards-entrance .format-cards-deck > li.card.format-cards-visible {
+        opacity: 1;
+        animation: format-cards-enter .45s cubic-bezier(.2, .7, .3, 1) var(--fc-delay, 0ms) backwards;
+    }
+
+    .format-cards-animated-full .format-cards-visible .section-completion svg circle.inner {
+        animation: format-cards-ring 1s ease-out calc(var(--fc-delay, 0ms) + .2s) both;
+    }
+
+    .format-cards-animated-full .format-cards-celebrate {
+        animation: format-cards-celebrate .7s ease-out .5s both;
+    }
+
+    .format-cards-animated-full .format-cards-deck > li.card.format-cards-opening {
+        transform: scale(1.04);
+        z-index: 2;
+    }
+
+    .format-cards-animated-full .format-cards-opening .card-img-top {
+        transform: scale(1.15);
+    }
+
+    .format-cards-animated-full .format-cards-opening .card-overlay {
+        opacity: .4;
+        transition: opacity .2s ease;
+    }
+}
+
+@keyframes format-cards-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes format-cards-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes format-cards-ring {
+    from {
+        stroke-dashoffset: 100;
+    }
+}
+
+@keyframes format-cards-celebrate {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(53, 122, 50, .6);
+    }
+    40% {
+        transform: scale(1.2);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 1rem rgba(53, 122, 50, 0);
+    }
+}
+
+@keyframes format-cards-pop-in {
+    from {
+        opacity: 0;
+        transform: scale(.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* "Customise cards" form. */
+.format-cards-inline[hidden] {
+    display: none;
+}
+
+.format-cards-inline {
+    display: inline-block;
+    margin-right: 1rem;
+    vertical-align: top;
+}
+
+.format-cards-inline > span[data-fieldtype] {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.format-cards-iconinput,
+.format-cards-colourinput {
+    display: inline-block;
+    width: 9rem;
+}
+
+.format-cards-iconpanel {
+    flex-basis: 100%;
+    width: 100%;
+}
+
+.format-cards-iconpanel[hidden] {
+    display: none;
+}
+
+.format-cards-colourpicker {
+    display: inline-block;
+    width: 2.5rem;
+    height: calc(1.5em + .75rem + 2px);
+    padding: .2rem;
+    margin-right: .25rem;
+    vertical-align: middle;
+}
+
+.format-cards-colourpicker.is-empty {
+    opacity: .45;
+}
+
+.format-cards-iconpreview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-right: .25rem;
+    border-radius: .5rem;
+    font-size: 1.2rem;
+    vertical-align: middle;
+    background: var(--bs-tertiary-bg, #f8f9fa);
+}
+
+.format-cards-iconinput[readonly] {
+    background: var(--bs-body-bg, #fff);
+}
+
+.format-cards-iconcats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+}
+
+.format-cards-icongrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+    gap: .25rem;
+    max-height: 14rem;
+    overflow-y: auto;
+}
+
+.format-cards-iconoption {
+    font-size: 1.2rem;
+    padding: .4rem 0;
+}
+
+.format-cards-iconoption[aria-selected="true"] {
+    background: var(--bs-primary, #0f6cbf);
+    color: #fff;
+}
+
+.format-cards-preview .format-cards-deck {
+    display: flex;
+    gap: .75rem;
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    pointer-events: none;
+}
+
+.format-cards-preview .format-cards-deck > li.card {
+    position: relative;
+    width: 9rem;
+    min-width: 0;
+    max-width: 9rem;
+    aspect-ratio: 5 / 7;
+    margin: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: .5em;
+    list-style: none;
+    font-size: .6rem;
+}
+
+.format-cards-preview .format-cards-deck > li.card.card-horizontal {
+    width: 12rem;
+    max-width: 12rem;
+    aspect-ratio: 7 / 5;
+}
+
+.format-cards-preview .format-cards-deck > li.card.card-square {
+    aspect-ratio: 1 / 1;
+}
+
+.format-cards-preview .card-main-content,
+.format-cards-preview .card-img-top,
+.format-cards-preview .card-overlay {
+    position: absolute;
+    inset: 0;
+}
+
+.format-cards-preview .card-overlay {
+    display: flex;
+    flex-direction: column;
+}
+
+.format-cards-preview .card-header-fade {
+    flex: 1;
+}
+
+.format-cards-preview .card-header {
+    background: rgba(0, 0, 0, .6);
+    color: #fff;
+    padding: .35rem .5rem;
+}
+
+.format-cards-preview .card-title {
+    color: #fff;
+    font-size: .8rem;
+    margin: 0;
+}
+
+.format-cards-preview .summary,
+.format-cards-preview .section-completion,
+.format-cards-preview .section-availability,
+.format-cards-preview .badge {
+    display: none;
+}
+
+.format-cards-preview .format-cards-cover-gradient .format-cards-cover-icon {
+    font-size: 3rem;
+    margin: .5rem .6rem 0 0;
+}
+
+.format-cards-preview .format-cards-cover-glass .format-cards-cover-icon {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.3rem;
+}
+
+.format-cards-preview .format-cards-cover-solid .format-cards-cover-icon {
+    font-size: 2rem;
+}
+
+.format-cards-preview .format-cards-cover .format-cards-cover-numeral {
+    font-size: 3.5rem;
 }

@@ -29,6 +29,15 @@
             "url": "https://example.com/course/index.php",
             "name": "Section name",
             "image": "https://example.com/image.png",
+            "cover": {
+                "style": "gradient",
+                "colour": "#0f6cbf",
+                "colour2": "#1b3f9c",
+                "textcolour": "#ffffff",
+                "icon": "fa-solid fa-book-open",
+                "number": 1,
+                "isnumber": false
+            },
             "summary": {
                 "summarytext": "<p>Introductory text</p>"
             }
@@ -53,10 +62,24 @@
 
     {{#header}}
         <a class="card-main-content" href="{{{url}}}" title="{{{name}}}">
-            <div class="card-img-top"
-                 role="presentation"
-                 {{#image}}style="background: url('{{{image}}}') center/cover"{{/image}}>
-            </div>
+            {{#cover}}
+                <div class="card-img-top format-cards-cover format-cards-cover-{{style}}"
+                     role="presentation"
+                     style="--fc-c1: {{colour}}; --fc-c2: {{colour2}}; --fc-fg: {{textcolour}};">
+                    {{#isnumber}}
+                        <span class="format-cards-cover-numeral" aria-hidden="true">{{number}}</span>
+                    {{/isnumber}}
+                    {{^isnumber}}
+                        <span class="format-cards-cover-icon" aria-hidden="true"><i class="{{icon}}"></i></span>
+                    {{/isnumber}}
+                </div>
+            {{/cover}}
+            {{^cover}}
+                <div class="card-img-top"
+                     role="presentation"
+                     {{#image}}style="background: url('{{{image}}}') center/cover"{{/image}}>
+                </div>
+            {{/cover}}
             <div class="card-overlay">
                 <div class="card-header-fade">
                     {{> format_cards/local/content/availability }}

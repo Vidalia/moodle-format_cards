@@ -29,6 +29,7 @@ use coding_exception;
 use context_course;
 use core_courseformat\output\local\content\section\header as header_base;
 use core_geopattern;
+use format_cards\local\cover;
 use moodle_url;
 use renderer_base;
 use section_info;
@@ -97,10 +98,16 @@ class header extends header_base {
                 false
             )->out(false);
         } else {
-            $pattern = new core_geopattern();
-            $pattern->setColor($this->get_course_colour());
-            $pattern->patternbyid($this->section->id);
-            $data->image = $pattern->datauri();
+            $cover = cover::export($format, $section);
+            if ($cover['style'] === 'pattern') {
+                // Same pattern as before 1.7, in the colour of the chosen palette.
+                $pattern = new core_geopattern();
+                $pattern->setColor($cover['colour']);
+                $pattern->patternbyid($this->section->id);
+                $data->image = $pattern->datauri();
+            } else {
+                $data->cover = $cover;
+            }
         }
 
         return $data;
@@ -113,13 +120,7 @@ class header extends header_base {
      * @return string
      */
     public function get_course_colour(): string {
-        // The colour palette is hardcoded for now. It would make sense to combine it with theme settings.
-        $basecolours = [
-            '#81ecec', '#74b9ff', '#a29bfe', '#dfe6e9', '#00b894',
-            '#0984e3', '#b2bec3', '#fdcb6e', '#fd79a8', '#6c5ce7',
-        ];
-
-        return $basecolours[$this->format->get_course()->id % 10];
+        return cover::LEGACY_COLOURS[$this->format->get_course()->id % 10];
     }
 
     /**

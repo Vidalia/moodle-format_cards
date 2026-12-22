@@ -131,4 +131,28 @@ if ($hassiteconfig) {
             FORMAT_CARDS_SUBSECTIONS_AS_ACTIVITIES => get_string('form:course:subsectionsascards:activity', 'format_cards'),
         ]
     ));
+
+    $settings->add(new admin_setting_configselect(
+        'format_cards/coverstyle',
+        get_string('form:course:coverstyle', 'format_cards'),
+        get_string('form:course:coverstyle_help', 'format_cards'),
+        FORMAT_CARDS_COVER_PATTERN,
+        format_cards::cover_style_options()
+    ));
+
+    $settings->add(new admin_setting_configselect(
+        'format_cards/coverpalette',
+        get_string('form:course:coverpalette', 'format_cards'),
+        get_string('form:course:coverpalette_help', 'format_cards'),
+        FORMAT_CARDS_PALETTE_LEGACY,
+        format_cards::cover_palette_options()
+    ));
+
+    $settings->add(new admin_setting_configselect(
+        'format_cards/animations',
+        get_string('form:course:animations', 'format_cards'),
+        get_string('form:course:animations_help', 'format_cards'),
+        FORMAT_CARDS_ANIMATIONS_NONE,
+        format_cards::animation_options()
+    ));
 }

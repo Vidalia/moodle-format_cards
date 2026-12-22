@@ -119,6 +119,12 @@
             }
         ],
         "format": "topics",
+        "courseid": 2,
+        "animations": "subtle",
+        "cancustomise": true,
+        "customisebutton": true,
+        "autocustomise": false,
+        "customisedefaults": "{\"cardorientation\": 1, \"coverstyle\": 1, \"coverpalette\": 1}",
         "pagesectionid": "null",
         "title": "Course title example",
             "hasnavigation": true,
@@ -174,7 +180,7 @@
         }
     }
 }}
-<div id="course-format-{{uniqid}}" {{#subsectionsascards}}class="subsectionsascards"{{/subsectionsascards}}>
+<div id="course-format-{{uniqid}}"{{#rootclasses}} class="{{rootclasses}}"{{/rootclasses}}>
     <h2 class="accesshide">{{{title}}}</h2>
     {{{completionhelp}}}
     <ul class="{{format}}">
@@ -184,6 +190,14 @@
             {{/core_courseformat/local/content/section}}
         {{/initialsection}}
     </ul>
+    {{#customisebutton}}
+        <div class="format-cards-toolbar">
+            <button type="button" class="btn btn-outline-secondary btn-sm format-cards-customise" data-action="format-cards-customise">
+                <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                {{#str}} customise, format_cards {{/str}}
+            </button>
+        </div>
+    {{/customisebutton}}
     <ul class="format-cards-deck dashboard-card-deck {{format}}"
          data-for="course_sectionlist">
         {{#sections}}
@@ -238,4 +252,16 @@ require(['core_courseformat/local/content', 'format_cards/cards'], function(comp
     );
     cards.init('course-format-{{uniqid}}');
 });
+{{#animations}}
+require(['format_cards/local/effects'], function(effects) {
+    effects.init('#course-format-{{uniqid}}');
+});
+{{/animations}}
+{{#cancustomise}}
+require(['format_cards/local/customise'], function(customise) {
+    customise.init(
+        {{courseid}}, {{#autocustomise}}true{{/autocustomise}}{{^autocustomise}}false{{/autocustomise}}, {{{customisedefaults}}}
+    );
+});
+{{/cancustomise}}
 {{/js}}

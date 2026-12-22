@@ -7,6 +7,23 @@ The cards format is an extension of the default Topics format to make it easier 
 - Responsive cards scale down for mobile devices 
 - Choose between horizontal and vertical cards, or square grids
 - Cards can display a user's completion progress for each section
+- Default covers for the sections without an image: geometric pattern, gradient, glass, solid colour or
+  section number, with the classic, theme, rainbow or a custom colour palette
+- An icon for each cover (Font Awesome, already in Moodle), chosen by the teacher or suggested from the section name
+- Optional animations (subtle or full), off for users who prefer reduced motion
+- A "Customise cards" button on the course page, for the teachers who can edit, with tabs and a live preview
+
+## Customise cards
+Teachers with the `format/cards:customise` capability (editing teachers and managers by default) see a
+"Customise cards" button above the cards, and a "Customise cards" link in the course "More" menu. The form changes,
+without leaving the course page:
+- Layout: card orientation, general section, section navigation and subsections.
+- Content: section summary and progress.
+- Covers: style, colours, and the icon, colour and image of each section.
+- Animations: none, subtle or full.
+
+The site defaults of every option are in Site administration > Plugins > Course formats > Cards format. After an
+upgrade every course looks as before: the classic pattern, the classic colours and no animations.
 
 ## Installation
 The cards format requires Moodle 5.0 to 5.2 (PHP 8.2 or later; Moodle 5.2 needs PHP 8.3 or later).
