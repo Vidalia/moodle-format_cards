@@ -120,11 +120,45 @@ final class settings_form_test extends \advanced_testcase {
         $name = $field === 'covercolour' ? 'covercolour' : "s{$section->id}_{$field}";
         $data[$name] = $value;
         $data['coverstyle'] = FORMAT_CARDS_COVER_SOLID;
+        $data['coverpalette'] = FORMAT_CARDS_PALETTE_CUSTOM;
 
         $form = new settings_form(null, null, 'post', '', [], true, settings_form::mock_ajax_submit($data));
         $form->set_data_for_dynamic_submission();
         $this->assertFalse($form->is_validated());
         $this->assertEquals(FORMAT_CARDS_USEDEFAULT, course_get_format($course->id)->get_format_options()['coverstyle']);
+    }
+
+    /**
+     * The base colour is hidden without the custom palette, so a wrong value left in it cannot block the form.
+     */
+    public function test_hidden_base_colour_is_ignored(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['format' => 'cards', 'numsections' => 1]);
+        $data = $this->form_data($course);
+        $data['coverpalette'] = FORMAT_CARDS_PALETTE_RAINBOW;
+        $data['covercolour'] = 'blue';
+
+        $form = new settings_form(null, null, 'post', '', [], true, settings_form::mock_ajax_submit($data));
+        $form->set_data_for_dynamic_submission();
+        $this->assertTrue($form->is_validated());
+        $form->process_dynamic_submission();
+        $options = course_get_format($course->id)->get_format_options();
+        $this->assertEquals(FORMAT_CARDS_PALETTE_RAINBOW, $options['coverpalette']);
+        $this->assertSame('', $options['covercolour']);
+    }
+
+    /**
+     * The help of the section covers comes in two versions, one per kind of cover style.
+     */
+    public function test_section_help_versions(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['format' => 'cards', 'numsections' => 1]);
+        $html = \core_form\external\dynamic_form::execute(settings_form::class, 'courseid=' . $course->id)['html'];
+        $this->assertStringContainsString('data-fc-help="icon"', $html);
+        $this->assertStringContainsString('data-fc-help="noicon"', $html);
+        $this->assertStringContainsString(get_string('customise:sections_help_noicon', 'format_cards'), $html);
     }
 
     /**

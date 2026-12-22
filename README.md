@@ -22,6 +22,10 @@ without leaving the course page:
 - Covers: style, colours, and the icon, colour and image of each section.
 - Animations: none, subtle or full.
 
+The form only shows the fields that change something with the chosen options: the section icons only with a cover
+style that has an icon (gradient, glass or solid colour), the base colour only with the custom palette, the progress
+format only when the progress is shown, and the home link only with navigation at the top of the section.
+
 The site defaults of every option are in Site administration > Plugins > Course formats > Cards format. After an
 upgrade every course looks as before: the classic pattern, the classic colours and no animations.
 

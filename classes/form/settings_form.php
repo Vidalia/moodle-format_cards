@@ -135,9 +135,9 @@ class settings_form extends dynamic_form {
         $format = $this->get_format();
 
         // Two versions of the help: the JavaScript shows the one of the chosen cover style.
-        $mform->addElement('static', 'sectioncovers', '',
-            \html_writer::span(get_string('customise:sections_help', 'format_cards'), '', ['data-fc-help' => 'icon']) .
-            \html_writer::span(get_string('customise:sections_help_noicon', 'format_cards'), '', ['data-fc-help' => 'noicon']));
+        $help = \html_writer::span(get_string('customise:sections_help', 'format_cards'), '', ['data-fc-help' => 'icon']) .
+            \html_writer::span(get_string('customise:sections_help_noicon', 'format_cards'), '', ['data-fc-help' => 'noicon']);
+        $mform->addElement('static', 'sectioncovers', '', $help);
         // The icons of the picker, for the JavaScript.
         $mform->addElement('html', \html_writer::div('', 'd-none', [
             'data-fc-icons' => json_encode(cover::ICONS),
@@ -186,8 +186,8 @@ class settings_form extends dynamic_form {
         $errors = parent::validation($data, $files);
         // The base colour is only used (and shown) with the custom palette.
         $palette = (int) ($data['coverpalette'] ?? 0) ?: (int) get_config('format_cards', 'coverpalette');
-        if ($palette === FORMAT_CARDS_PALETTE_CUSTOM && trim($data['covercolour'] ?? '') !== ''
-                && cover::normalise_colour($data['covercolour']) === '') {
+        $basecolour = trim($data['covercolour'] ?? '');
+        if ($palette === FORMAT_CARDS_PALETTE_CUSTOM && $basecolour !== '' && cover::normalise_colour($basecolour) === '') {
             $errors['covercolour'] = get_string('customise:invalidcolour', 'format_cards');
         }
         foreach ($this->get_sections() as $section) {
