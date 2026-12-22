@@ -6,9 +6,8 @@ Feature: Can add or remove section breaks
 
   Background:
     Given the following "courses" exist:
-      | fullname | shortname | format  | numsections |
-      | Course 1 | C1        | cards   | 1           |
-    And "Course 1" section 1 is named "Section 1"
+      | fullname | shortname | format  | numsections | initsections |
+      | Course 1 | C1        | cards   | 1           | 1            |
 
   @javascript
   Scenario: Creating a new section break

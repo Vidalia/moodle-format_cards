@@ -17,7 +17,7 @@ Feature: Configurable section navigation
     And I expand all fieldsets
     And I set the field "Section navigation" to "<coursevalue>"
     And I click on "Save and display" "button"
-    When I am on the "Course 1 > Section 1" "format_cards > section" page
+    When I am on the "Course 1 > Section 1" "course > section" page
     Then "sectionnavigation-top" "region" <shouldornottop> exist
     Then "sectionnavigation-bottom" "region" <shouldornotbottom> exist
 
@@ -40,7 +40,7 @@ Feature: Configurable section navigation
     And I expand all fieldsets
     And I set the field "Home link" to "<coursevalue>"
     And I click on "Save and display" "button"
-    When I am on the "Course 1 > Section 2" "format_cards > section" page
+    When I am on the "Course 1 > Section 2" "course > section" page
     Then "Main course page" "icon" <shouldornot> exist
 
     Examples:

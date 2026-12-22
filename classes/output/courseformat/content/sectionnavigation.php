@@ -44,13 +44,13 @@ use stdClass;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class sectionnavigation extends sectionnavigation_base {
-
     /**
      * Get the template path
      *
      * @param renderer_base $renderer
      * @return string
      */
+    #[\Override]
     public function get_template_name(renderer_base $renderer): string {
         return 'format_cards/local/content/sectionnavigation';
     }
@@ -62,8 +62,8 @@ class sectionnavigation extends sectionnavigation_base {
      * @return stdClass data context for a mustache template
      * @throws moodle_exception
      */
+    #[\Override]
     public function export_for_template(renderer_base $output): stdClass {
-        global $CFG, $DB;
 
         $data = parent::export_for_template($output);
 
@@ -83,11 +83,8 @@ class sectionnavigation extends sectionnavigation_base {
             $data->hasprevious = false;
         }
 
-        // Moodle 4.5 introduces subsections, which add another layer of navigation.
-        // If we're currently _in_ a subsection, then we need to be able to navigate 'up' out of it.
-        if ($CFG->version >= 2024100700) {
-            $this->add_subsection_data($data);
-        }
+        // Subsections add another layer of navigation: inside one, we need to be able to navigate 'up' out of it.
+        $this->add_subsection_data($data);
 
         return $data;
     }
@@ -181,7 +178,6 @@ class sectionnavigation extends sectionnavigation_base {
         // Now we have the course module, we can find the parent section by querying course_sections for the
         // section where the sequence contains the current section's cmid.
         foreach ($modinfo->get_section_info_all() as $sectioninfo) {
-
             $sequencecmids = explode(',', $sectioninfo->sequence);
             foreach ($sequencecmids as $i => $cmid) {
                 if ((int) $cmid !== (int) $currentsectioncm->id) {
@@ -198,7 +194,7 @@ class sectionnavigation extends sectionnavigation_base {
             }
 
             $data->hasparent = $sectioninfo->uservisible;
-            $data->parenturl = $this->format->get_view_url($sectioninfo,  [ 'navigation' => true ]);
+            $data->parenturl = $this->format->get_view_url($sectioninfo, [ 'navigation' => true ]);
             $data->parentname = $sectioninfo->name;
             $data->parenthidden = !$sectioninfo->visible;
 

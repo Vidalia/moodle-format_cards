@@ -27,7 +27,6 @@ require_once(__DIR__ . "/../../lib.php");
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class backup_format_cards_plugin extends backup_format_plugin {
-
     /**
      * Defines the backup structure for format_cards
      *
@@ -51,7 +50,8 @@ class backup_format_cards_plugin extends backup_format_plugin {
                 'itemid' => backup::VAR_SECTIONID,
                 'component' => backup_helper::is_sqlparam('format_cards'),
                 'filearea' => backup_helper::is_sqlparam(FORMAT_CARDS_FILEAREA_IMAGE),
-            ]);
+            ]
+        );
 
         // Annotate files in the format_cards/image filearea for this course's context ID
         // The itemid doesn't get mapped to the new section id, if it changes.
@@ -68,14 +68,16 @@ class backup_format_cards_plugin extends backup_format_plugin {
 
         // We store section information as courseid / section number, so we need to map the section ID we're backing
         // up to a section number.
-        $sectionbreakwrapper->set_source_sql("
+        $sectionbreakwrapper->set_source_sql(
+            "
 SELECT section_break.id, section_break.name, section_break.section
 FROM {format_cards_break} section_break
 JOIN {course_sections} section
     ON section.course = section_break.courseid
     AND section.section = section_break.section
 WHERE section.id = ?",
-        [ backup::VAR_SECTIONID ]);
+            [ backup::VAR_SECTIONID ]
+        );
 
         $pluginwrapper->add_child($sectionbreakwrapper);
 
@@ -83,5 +85,4 @@ WHERE section.id = ?",
 
         return $parent;
     }
-
 }

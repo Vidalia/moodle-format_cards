@@ -25,12 +25,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2025042200;        // The current plugin version (Date: YYYYMMDDXX).
-$plugin->requires  = 2022112800;        // Requires this Moodle version.
-$plugin->supported = [ 401, 500 ];
+$plugin->version   = 2026122200;        // The current plugin version (Date: YYYYMMDDXX).
+$plugin->requires  = 2025041400;        // Moodle 5.0.
+$plugin->supported = [500, 502];
 $plugin->component = 'format_cards';    // Full name of the plugin (used for diagnostics).
-$plugin->release = "v1.5.1";
+$plugin->release = "v1.7.0";
 $plugin->maturity = MATURITY_STABLE;
 $plugin->dependencies = [
-    "format_topics" => 2022112800,
+    "format_topics" => 2025041400,
 ];

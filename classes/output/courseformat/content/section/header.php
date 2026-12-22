@@ -29,6 +29,7 @@ use coding_exception;
 use context_course;
 use core_courseformat\output\local\content\section\header as header_base;
 use core_geopattern;
+use format_cards\local\cover;
 use moodle_url;
 use renderer_base;
 use section_info;
@@ -44,7 +45,6 @@ use stored_file;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class header extends header_base {
-
     /**
      * In-process cache of section images
      *
@@ -58,8 +58,8 @@ class header extends header_base {
      * @param renderer_base $output
      * @return stdClass
      */
+    #[\Override]
     public function export_for_template(renderer_base $output): stdClass {
-        global $PAGE, $CFG;
 
         $data = parent::export_for_template($output);
 
@@ -67,16 +67,7 @@ class header extends header_base {
         $section = $this->section;
         $course = $format->get_course();
 
-        // On the course main page, display this section as a card unless the
-        // user is currently editing the page. Section #0 should never be
-        // displayed as a card.
-        $issinglesectionpage = $this->format->get_sectionnum() != 0;
-        $showascard = !$issinglesectionpage
-            && !$PAGE->user_is_editing()
-            && !$this->section->section == 0;
-
-        $issubsection = method_exists($this->section, 'is_delegated')
-            && $this->section->is_delegated()
+        $issubsection = $this->section->is_delegated()
             && $this->section->component == 'mod_subsection';
 
         $data->title = $issubsection
@@ -89,8 +80,8 @@ class header extends header_base {
             [ 'sr' => true ]
         );
 
-        // We want to hide the "go to section" link on Moodle 4.4+.
-        if ($CFG->version >= 2024042200 && (!isset($data->controlmenu) || !$data->controlmenu)) {
+        // Hide the "go to section" link: core only shows it when the header has no control menu.
+        if (!isset($data->controlmenu) || !$data->controlmenu) {
             $data->controlmenu = true;
         }
 
@@ -107,10 +98,16 @@ class header extends header_base {
                 false
             )->out(false);
         } else {
-            $pattern = new core_geopattern();
-            $pattern->setColor($this->get_course_colour());
-            $pattern->patternbyid($this->section->id);
-            $data->image = $pattern->datauri();
+            $cover = cover::export($format, $section);
+            if ($cover['style'] === 'pattern') {
+                // Same pattern as before 1.7, in the colour of the chosen palette.
+                $pattern = new core_geopattern();
+                $pattern->setColor($cover['colour']);
+                $pattern->patternbyid($this->section->id);
+                $data->image = $pattern->datauri();
+            } else {
+                $data->cover = $cover;
+            }
         }
 
         return $data;
@@ -123,13 +120,7 @@ class header extends header_base {
      * @return string
      */
     public function get_course_colour(): string {
-        // The colour palette is hardcoded for now. It would make sense to combine it with theme settings.
-        $basecolours = [
-            '#81ecec', '#74b9ff', '#a29bfe', '#dfe6e9', '#00b894',
-            '#0984e3', '#b2bec3', '#fdcb6e', '#fd79a8', '#6c5ce7',
-        ];
-
-        return $basecolours[$this->format->get_course()->id % 10];
+        return cover::LEGACY_COLOURS[$this->format->get_course()->id % 10];
     }
 
     /**
@@ -146,7 +137,8 @@ class header extends header_base {
             $filestorage = get_file_storage();
 
             try {
-                $files = $filestorage->get_area_files($context->id,
+                $files = $filestorage->get_area_files(
+                    $context->id,
                     'format_cards',
                     FORMAT_CARDS_FILEAREA_IMAGE,
                     false,

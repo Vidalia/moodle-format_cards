@@ -45,13 +45,13 @@ require_once("$CFG->dirroot/course/editsection_form.php");
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class editcard_form extends editsection_form {
-
     /**
      * Expands the editsection_form by adding an image editing section to the end
      *
      * @return void
      * @throws coding_exception
      */
+    #[\Override]
     public function definition(): void {
         parent::definition();
 

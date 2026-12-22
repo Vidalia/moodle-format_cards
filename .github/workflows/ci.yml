@@ -25,30 +25,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [ '8.1', '8.2', '8.3', '8.4' ]
-        moodle-branch: ['MOODLE_401_STABLE', 'MOODLE_402_STABLE', 'MOODLE_403_STABLE', 'MOODLE_404_STABLE', 'MOODLE_405_STABLE', 'MOODLE_500_STABLE']
+        php: [ '8.2', '8.3', '8.4' ]
+        moodle-branch: ['MOODLE_500_STABLE', 'MOODLE_501_STABLE', 'MOODLE_502_STABLE']
         database: [pgsql]
         exclude:
-          - php: '8.1'
-            moodle-branch: MOODLE_500_STABLE
+          # Moodle 5.2 requires PHP 8.3 or later.
           - php: '8.2'
-            moodle-branch: MOODLE_401_STABLE
-          - php: '8.3'
-            moodle-branch: MOODLE_401_STABLE
-          - php: '8.3'
-            moodle-branch: MOODLE_402_STABLE
-          - php: '8.3'
-            moodle-branch: MOODLE_403_STABLE
-          - php: '8.4'
-            moodle-branch: MOODLE_401_STABLE
-          - php: '8.4'
-            moodle-branch: MOODLE_402_STABLE
-          - php: '8.4'
-            moodle-branch: MOODLE_403_STABLE
-          - php: '8.4'
-            moodle-branch: MOODLE_404_STABLE
-          - php: '8.4'
-            moodle-branch: MOODLE_405_STABLE
+            moodle-branch: MOODLE_502_STABLE
 
     steps:
       - name: Check out repository code
@@ -122,9 +105,7 @@ jobs:
       - name: Behat features
         id: behat
         if: ${{ !cancelled() }}
-        run: |
-          exclude_tags=$([ $(echo ${{ matrix.moodle-branch }} | cut -d '_' -f 2) -lt 405 ] && echo "&&~@moodle_405_and_after" || echo "")
-          moodle-plugin-ci behat --profile chrome --tags "@format_cards$exclude_tags"
+        run: moodle-plugin-ci behat --profile chrome --tags "@format_cards"
 
       - name: Upload Behat Faildump
         if: ${{ failure() && steps.behat.outcome == 'failure' }}

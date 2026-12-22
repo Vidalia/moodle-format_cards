@@ -19,7 +19,7 @@ Feature: Configurable section 0 visibility
     And I expand all fieldsets
     And I set the field "General section" to "<coursevalue>"
     And I click on "Save and display" "button"
-    When I am on the "Course 1 > Section 2" "format_cards > section" page
+    When I am on the "Course 1 > Section 2" "course > section" page
     Then I <shouldornot> see "General activity page" in the "page" "region"
 
     Examples:

@@ -47,7 +47,6 @@ use section_info;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class sectionbreak extends inplace_editable implements named_templatable, renderable {
-
     /**
      * @var course_format The course format
      */
@@ -133,6 +132,7 @@ class sectionbreak extends inplace_editable implements named_templatable, render
      * @return array|boolean
      * @throws moodle_exception
      */
+    #[\Override]
     public function export_for_template(renderer_base $output) {
         if (!$this->hasbreak) {
             return false;
@@ -177,5 +177,4 @@ class sectionbreak extends inplace_editable implements named_templatable, render
 
         return null;
     }
-
 }

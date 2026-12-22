@@ -46,7 +46,7 @@ $context = context_course::instance($course->id);
 
 if (($marker >= 0) && has_capability('moodle/course:setcurrentsection', $context) && confirm_sesskey()) {
     $course->marker = $marker;
-    course_set_marker($course->id, $marker);
+    format_cards::set_course_marker($course->id, $marker);
 }
 
 // Make sure section 0 is created.
@@ -55,17 +55,8 @@ course_create_sections_if_missing($course, 0);
 $renderer = $PAGE->get_renderer('format_cards');
 
 if (!empty($displaysection)) {
-    if ($CFG->version < 2024042200) {
-        $format->set_section_number($displaysection);
-    } else {
-        $format->set_sectionnum($displaysection);
-    }
+    $format->set_sectionnum($displaysection);
 }
 $outputclass = $format->get_output_classname('content');
 $widget = new $outputclass($format);
 echo $renderer->render($widget);
-
-// Include course format js module for Moodle < 4.4.
-if ($CFG->version < 2024042200) {
-    $PAGE->requires->js('/course/format/topics/format.js');
-}

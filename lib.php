@@ -55,6 +55,19 @@ define('FORMAT_CARDS_SECTIONNAVIGATIONHOME_HIDE', '1');
 define('FORMAT_CARDS_SECTIONNAVIGATIONHOME_SHOW', '2');
 define('FORMAT_CARDS_SUBSECTIONS_AS_CARDS', 1);
 define('FORMAT_CARDS_SUBSECTIONS_AS_ACTIVITIES', 2);
+define('FORMAT_CARDS_IMAGE_MAXHEIGHT', 500);
+define('FORMAT_CARDS_COVER_PATTERN', 1);
+define('FORMAT_CARDS_COVER_GRADIENT', 2);
+define('FORMAT_CARDS_COVER_GLASS', 3);
+define('FORMAT_CARDS_COVER_SOLID', 4);
+define('FORMAT_CARDS_COVER_NUMBER', 5);
+define('FORMAT_CARDS_PALETTE_LEGACY', 1);
+define('FORMAT_CARDS_PALETTE_THEME', 2);
+define('FORMAT_CARDS_PALETTE_RAINBOW', 3);
+define('FORMAT_CARDS_PALETTE_CUSTOM', 4);
+define('FORMAT_CARDS_ANIMATIONS_NONE', 1);
+define('FORMAT_CARDS_ANIMATIONS_SUBTLE', 2);
+define('FORMAT_CARDS_ANIMATIONS_FULL', 3);
 
 /**
  * Course format main class
@@ -65,7 +78,6 @@ define('FORMAT_CARDS_SUBSECTIONS_AS_ACTIVITIES', 2);
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class format_cards extends format_topics {
-
     /**
      * @var null|int
      */
@@ -157,7 +169,8 @@ class format_cards extends format_topics {
                             FORMAT_CARDS_USEDEFAULT => new lang_string(
                                 'form:course:usedefault',
                                 'format_cards',
-                                $options[$default]),
+                                $options[$default]
+                            ),
                         ],
                         $options
                     ),
@@ -236,6 +249,34 @@ class format_cards extends format_topics {
 
         $options['subsectionsascards'] = $createselect('subsectionsascards', $subsectionoptions, $defaults->subsectionsascards);
 
+        $options['coverstyle'] = $createselect(
+            'coverstyle',
+            self::cover_style_options(),
+            $defaults->coverstyle ?? FORMAT_CARDS_COVER_PATTERN,
+            true
+        );
+        $options['coverpalette'] = $createselect(
+            'coverpalette',
+            self::cover_palette_options(),
+            $defaults->coverpalette ?? FORMAT_CARDS_PALETTE_LEGACY,
+            true
+        );
+        $options['covercolour'] = [
+            'default' => '',
+            'type' => PARAM_TEXT,
+            'label' => new lang_string('form:course:covercolour', 'format_cards'),
+            'element_type' => 'text',
+            'element_attributes' => [['size' => 8, 'maxlength' => 7, 'placeholder' => '#0f6cbf', 'data-fc-colour' => 1]],
+            'help' => 'form:course:covercolour',
+            'help_component' => 'format_cards',
+        ];
+        $options['animations'] = $createselect(
+            'animations',
+            self::animation_options(),
+            $defaults->animations ?? FORMAT_CARDS_ANIMATIONS_NONE,
+            true
+        );
+
         return $options;
     }
 
@@ -289,7 +330,64 @@ class format_cards extends format_topics {
             'element_type' => 'hidden',
         ];
 
+        // Edited from the "Customise cards" form.
+        $options['covericon'] = [
+            'default' => '',
+            'type' => PARAM_ALPHANUMEXT,
+            'label' => new lang_string('form:section:covericon', 'format_cards'),
+            'element_type' => 'hidden',
+        ];
+
+        $options['sectioncolour'] = [
+            'default' => '',
+            'type' => PARAM_TEXT,
+            'label' => new lang_string('form:section:sectioncolour', 'format_cards'),
+            'element_type' => 'hidden',
+        ];
+
         return $options;
+    }
+
+    /**
+     * Names of the cover styles.
+     *
+     * @return lang_string[]
+     */
+    public static function cover_style_options(): array {
+        return [
+            FORMAT_CARDS_COVER_PATTERN => new lang_string('form:course:coverstyle:pattern', 'format_cards'),
+            FORMAT_CARDS_COVER_GRADIENT => new lang_string('form:course:coverstyle:gradient', 'format_cards'),
+            FORMAT_CARDS_COVER_GLASS => new lang_string('form:course:coverstyle:glass', 'format_cards'),
+            FORMAT_CARDS_COVER_SOLID => new lang_string('form:course:coverstyle:solid', 'format_cards'),
+            FORMAT_CARDS_COVER_NUMBER => new lang_string('form:course:coverstyle:number', 'format_cards'),
+        ];
+    }
+
+    /**
+     * Names of the cover palettes.
+     *
+     * @return lang_string[]
+     */
+    public static function cover_palette_options(): array {
+        return [
+            FORMAT_CARDS_PALETTE_LEGACY => new lang_string('form:course:coverpalette:legacy', 'format_cards'),
+            FORMAT_CARDS_PALETTE_THEME => new lang_string('form:course:coverpalette:theme', 'format_cards'),
+            FORMAT_CARDS_PALETTE_RAINBOW => new lang_string('form:course:coverpalette:rainbow', 'format_cards'),
+            FORMAT_CARDS_PALETTE_CUSTOM => new lang_string('form:course:coverpalette:custom', 'format_cards'),
+        ];
+    }
+
+    /**
+     * Names of the animation levels.
+     *
+     * @return lang_string[]
+     */
+    public static function animation_options(): array {
+        return [
+            FORMAT_CARDS_ANIMATIONS_NONE => new lang_string('form:course:animations:none', 'format_cards'),
+            FORMAT_CARDS_ANIMATIONS_SUBTLE => new lang_string('form:course:animations:subtle', 'format_cards'),
+            FORMAT_CARDS_ANIMATIONS_FULL => new lang_string('form:course:animations:full', 'format_cards'),
+        ];
     }
 
     /**
@@ -373,19 +471,9 @@ class format_cards extends format_topics {
      */
     #[\Override]
     public function inplace_editable_update_section_name($section, $itemtype, $newvalue): inplace_editable {
-        global $CFG;
-
         if ($itemtype === 'sectionbreak') {
-
             $context = context_course::instance($section->course);
-
-            // The external_api class is in a different place in Moodle 4.1.
-            if ($CFG->version < 2023042400) {
-                require_once("$CFG->libdir/externallib.php");
-                \external_api::validate_context($context);
-            } else {
-                \core_external\external_api::validate_context($context);
-            }
+            \core_external\external_api::validate_context($context);
 
             require_capability('moodle/course:update', $context);
 
@@ -458,11 +546,13 @@ class format_cards extends format_topics {
         global $DB;
 
         if (!is_object($section)) {
-            $section = $DB->get_record('course_sections',
+            $section = $DB->get_record(
+                'course_sections',
                 [
                     'course' => $this->get_courseid(),
                     'section' => $section,
-                ]);
+                ]
+            );
         }
 
         $filestorage = get_file_storage();
@@ -483,9 +573,7 @@ class format_cards extends format_topics {
 
 
     /**
-     * Append the "importgridimages" checkbox directly to the form.
-     * We do this rather than using {@see self::course_format_options()} to prevent "importgridimages" being saved
-     * as an actual option.
+     * Adds the format options to the course edit form, hiding the progress format while progress is hidden.
      *
      * @param MoodleQuickForm $mform The form
      * @param bool $forsection
@@ -497,15 +585,6 @@ class format_cards extends format_topics {
     public function create_edit_form_elements(&$mform, $forsection = false): array {
         $elements = parent::create_edit_form_elements($mform, $forsection);
 
-        if ($this->course_has_grid_images() && !$forsection) {
-            $elements[] = $mform->addElement(
-                'checkbox',
-                'importgridimages',
-                get_string('form:course:importgridimages', 'format_cards')
-            );
-            $mform->addHelpButton('importgridimages', 'form:course:importgridimages', 'format_cards');
-        }
-
         $defaultshowprogress = get_config('format_cards', 'showprogress');
         $hiddenvalues = [ FORMAT_CARDS_SHOWPROGRESS_HIDE ];
 
@@ -514,138 +593,11 @@ class format_cards extends format_topics {
         }
         $mform->hideIf('progressformat', 'showprogress', 'in', $hiddenvalues);
 
+        if (!$forsection && $mform->elementExists('covercolour')) {
+            $mform->hideIf('covercolour', 'coverpalette', 'neq', FORMAT_CARDS_PALETTE_CUSTOM);
+        }
+
         return $elements;
-    }
-
-    /**
-     * Update course format options from form data.
-     * Primarily just calls the parent method to do the actual saving, but additionally
-     * imports images from format_grid if selected
-     *
-     * @param stdClass|array $data Data from update form
-     * @param stdClass $oldcourse Contains information about the course pre-update
-     * @return bool
-     * @throws coding_exception
-     * @throws dml_exception
-     * @throws ddl_exception
-     */
-    #[\Override]
-    public function update_course_format_options($data, $oldcourse = null): bool {
-        global $DB;
-
-        $changes = parent::update_course_format_options($data, $oldcourse);
-
-        if (empty($data->importgridimages) || !$this->course_has_grid_images()) {
-            return $changes;
-        }
-
-        // Importgridimages isn't an actual format option. We set it to false here
-        // so it doesn't get saved into the database.
-        $data->importgridimages = false;
-
-        $manager = $DB->get_manager();
-
-        $gridimages = $manager->table_exists('format_grid_icon')
-            ? $DB->get_records('format_grid_icon', [ 'courseid' => $this->courseid ])
-            : $DB->get_records('format_grid_image', [ 'courseid' => $this->courseid ]);
-
-        $storage = get_file_storage();
-        $context = context_course::instance($this->courseid);
-        $existingimages = $storage->get_area_files(
-            $context->id,
-            'format_cards',
-            FORMAT_CARDS_FILEAREA_IMAGE,
-            false,
-            'itemid, filepath, filename',
-            false
-        );
-
-        $added = 0;
-        $hasdisplayedresizeerror = false;
-
-        foreach ($gridimages as $gridimage) {
-            if (!$gridimage->image) {
-                continue;
-            }
-
-            // New course format db layout for format_grid.
-            if (object_property_exists($gridimage, 'contenthash')) {
-                $gridimagefiles = $storage->get_area_files(
-                    $context->id,
-                    'format_grid',
-                    'sectionimage',
-                    $gridimage->sectionid,
-                    'itemid, filepath, filename',
-                    false
-                );
-
-                if (empty($gridimagefiles)) {
-                    debugging("No images for section {$gridimage->sectionid}");
-                    continue;
-                }
-
-                $gridimagefile = reset($gridimagefiles);
-            } else {
-                $gridimagefile = $storage->get_file(
-                    $context->id,
-                    'course',
-                    'section',
-                    $gridimage->sectionid,
-                    '/gridimage/',
-                    "{$gridimage->displayedimageindex}_$gridimage->image"
-                );
-            }
-
-            if (!$gridimagefile) {
-                debugging("Couldn't get grid format image {$gridimage->displayedimageindex}_$gridimage->image", DEBUG_DEVELOPER);
-                continue;
-            }
-
-            try {
-                $newfile = $storage->create_file_from_storedfile([
-                    'contextid' => $context->id,
-                    'component' => 'format_cards',
-                    'filearea' => FORMAT_CARDS_FILEAREA_IMAGE,
-                    'itemid' => $gridimage->sectionid,
-                    'filepath' => '/',
-                ], $gridimagefile);
-
-                $added++;
-                $changes = true;
-            } catch (file_exception $e) {
-                continue;
-            }
-
-            if (!$newfile) {
-                debugging("Failed to create new format_cards image from grid for section $gridimage->sectionid", DEBUG_DEVELOPER);
-                continue;
-            }
-
-            $existingsectionimages = array_filter($existingimages, function($file) use ($gridimage) {
-                return $gridimage->sectionid == $file->get_itemid();
-            });
-
-            try {
-                $this->resize_card_image($gridimage->sectionid);
-            } catch (moodle_exception $e) {
-                if (!$hasdisplayedresizeerror) {
-                    notification::add(get_string('editimage:resizefailed', 'format_cards'), notification::WARNING);
-                    $hasdisplayedresizeerror = true;
-                }
-            }
-
-            foreach ($existingsectionimages as $existingsectionimage) {
-                $existingsectionimage->delete();
-            }
-
-        }
-
-        notification::add(
-            get_string('editimage:imported', 'format_cards', $added),
-            notification::SUCCESS
-        );
-
-        return $changes;
     }
 
     /**
@@ -721,8 +673,6 @@ class format_cards extends format_topics {
      */
     #[\Override]
     public function get_view_url($section, $options = []): moodle_url {
-        global $CFG;
-
         // Try and get the section's position in the course.
         if (array_key_exists('sr', $options) && is_int($options['sr'])) {
             $sectionno = $options['sr'];
@@ -739,15 +689,6 @@ class format_cards extends format_topics {
 
         // We've followed this link from a navigation menu, so display the individual section page.
         if (!empty($options['navigation']) || array_key_exists('sr', $options)) {
-
-            // Moodle < 4.4 doesn't use the /course/section.php URL's.
-            if ($CFG->version < 2024042200) {
-                return new moodle_url(
-                    '/course/view.php',
-                    [ 'id' => $this->get_course()->id, 'section' => $sectionno ]
-                );
-            }
-
             $sectioninfo = $this->get_section($sectionno);
             return new moodle_url('/course/section.php', [ 'id' => $sectioninfo->id ]);
         }
@@ -756,53 +697,6 @@ class format_cards extends format_topics {
             '/course/view.php',
             [ 'id' => $this->get_course()->id, 'section' => $sectionno ]
         );
-    }
-
-    /**
-     * Shim to support get_sectionnum in Moodle < 4.4
-     *
-     * @return int|null
-     */
-    public function get_sectionnum(): ?int {
-        global $CFG;
-
-        return $CFG->version < 2024042200
-            ? $this->get_section_number()
-            : parent::get_sectionnum();
-    }
-
-    /**
-     * If this course previously used format_grid, check to see if there are any images
-     * that we might want to import
-     *
-     * @return bool True if the course had images for format_grid sections
-     * @throws dml_exception
-     * @throws ddl_exception
-     */
-    public function course_has_grid_images(): bool {
-        global $DB;
-
-        // Definitely no images if format_grid isn't installed.
-        if (!in_array('grid', get_sorted_course_formats())) {
-            return false;
-        }
-
-        $course = $this->get_course();
-        if (!$course) {
-            return false;
-        }
-
-        if (!isset($course->id)) {
-            return false;
-        }
-
-        $manager = $DB->get_manager();
-
-        if ($manager->table_exists('format_grid_icon')) {
-            return $DB->record_exists('format_grid_icon', [ 'courseid' => $course->id ]);
-        }
-
-        return $DB->record_exists('format_grid_image', [ 'courseid' => $course->id ]);
     }
 
     /**
@@ -860,39 +754,137 @@ class format_cards extends format_topics {
             false
         );
 
-        if (empty($originalimage)) {
+        if (empty($images)) {
             return;
         }
 
         /** @var stored_file $originalimage */
         $originalimage = reset($images);
 
+        // Smaller images are kept as they are: resize_image() never enlarges them.
+        $imageinfo = $originalimage->get_imageinfo();
+        if (empty($imageinfo['height']) || $imageinfo['height'] <= FORMAT_CARDS_IMAGE_MAXHEIGHT) {
+            return;
+        }
+
         $tempfilepath = $originalimage->copy_content_to_temp('format_cards', 'sectionimage_');
 
-        $resized = resize_image($tempfilepath, null, 500, false);
-
-        if (!$resized) {
-            throw new moodle_exception('failedtoresize', 'format_cards');
-        }
-
-        $originalimage->delete();
-
         try {
-            $storage->create_file_from_string(
-                [
-                    'contextid' => $originalimage->get_contextid(),
-                    'component' => $originalimage->get_component(),
-                    'filearea' => $originalimage->get_filearea(),
-                    'itemid' => $originalimage->get_itemid(),
-                    'filepath' => $originalimage->get_filepath(),
-                    'filename' => $originalimage->get_filename(),
-                ], $resized
-            );
+            $resized = resize_image($tempfilepath, null, FORMAT_CARDS_IMAGE_MAXHEIGHT, false);
+            if (!$resized) {
+                throw new moodle_exception('editimage:resizefailed', 'format_cards');
+            }
+
+            // The resize_image() function always returns a PNG image, so the file name must say so.
+            $filename = pathinfo($originalimage->get_filename(), PATHINFO_FILENAME) . '.png';
+            $filerecord = [
+                'contextid' => $originalimage->get_contextid(),
+                'component' => $originalimage->get_component(),
+                'filearea' => $originalimage->get_filearea(),
+                'itemid' => $originalimage->get_itemid(),
+                'filepath' => $originalimage->get_filepath(),
+                'filename' => $filename,
+            ];
+
+            // Delete the original first: the resized image may keep the same file name.
             $originalimage->delete();
+            $storage->create_file_from_string($filerecord, $resized);
         } finally {
-            unlink($tempfilepath);
+            @unlink($tempfilepath);
         }
     }
+
+    /**
+     * Deletes the section breaks of the course when the course content is deleted.
+     *
+     * @return void
+     */
+    #[\Override]
+    public function delete_format_data() {
+        parent::delete_format_data();
+
+        foreach (section_break::get_breaks_for_course($this->get_courseid()) as $break) {
+            $break->delete();
+        }
+    }
+
+    /**
+     * Duplicates a section, including its card image.
+     *
+     * @param section_info $originalsection
+     * @return section_info The new section
+     */
+    #[\Override]
+    public function duplicate_section(section_info $originalsection): section_info {
+        $newsection = parent::duplicate_section($originalsection);
+
+        $context = context_course::instance($this->get_courseid());
+        $storage = get_file_storage();
+        $images = $storage->get_area_files(
+            $context->id,
+            'format_cards',
+            FORMAT_CARDS_FILEAREA_IMAGE,
+            $originalsection->id,
+            'itemid, filepath, filename',
+            false
+        );
+
+        foreach ($images as $image) {
+            $storage->create_file_from_storedfile(['itemid' => $newsection->id], $image);
+        }
+
+        return $newsection;
+    }
+
+    /**
+     * Highlights a section of the course, or removes the highlight when the section number is 0.
+     *
+     * Moodle 5.2 replaced course_set_marker() with the section actions; Moodle 5.0 and 5.1 only have the function.
+     *
+     * @param int $courseid
+     * @param int $sectionnum Section number, or 0 to remove the highlight.
+     * @return void
+     */
+    public static function set_course_marker(int $courseid, int $sectionnum): void {
+        $sectionactions = \core_courseformat\formatactions::section($courseid);
+
+        if (!method_exists($sectionactions, 'set_marker')) {
+            global $CFG;
+            require_once($CFG->dirroot . '/course/lib.php');
+            course_set_marker($courseid, $sectionnum);
+            return;
+        }
+
+        if ($sectionnum === 0) {
+            $sectionactions->remove_all_markers();
+            return;
+        }
+
+        $sectioninfo = get_fast_modinfo($courseid)->get_section_info($sectionnum, MUST_EXIST);
+        $sectionactions->set_marker($sectioninfo, true);
+    }
+}
+
+/**
+ * Adds the "Customise cards" link to the course menu, for the users who can customise the cards.
+ *
+ * @param navigation_node $navigation
+ * @param stdClass $course
+ * @param context $context
+ * @return void
+ */
+function format_cards_extend_navigation_course(navigation_node $navigation, stdClass $course, context $context) {
+    if ($course->format !== 'cards' || !has_capability('format/cards:customise', $context)) {
+        return;
+    }
+    $navigation->add(
+        get_string('customise', 'format_cards'),
+        new moodle_url('/course/view.php', ['id' => $course->id, 'fccustomise' => 1]),
+        navigation_node::TYPE_SETTING,
+        null,
+        'format_cards_customise',
+        new pix_icon('i/settings', '')
+    );
 }
 
 /**
@@ -914,7 +906,9 @@ function format_cards_inplace_editable($itemtype, $itemid, $newvalue) {
 
     $section = $DB->get_record_sql(
         'SELECT s.* FROM {course_sections} s JOIN {course} c ON s.course = c.id WHERE s.id = ? AND c.format = ?',
-        [$itemid, 'cards'], MUST_EXIST);
+        [$itemid, 'cards'],
+        MUST_EXIST
+    );
     return course_get_format($section->course)->inplace_editable_update_section_name($section, $itemtype, $newvalue);
 }
 
@@ -932,20 +926,22 @@ function format_cards_inplace_editable($itemtype, $itemid, $newvalue) {
  * @throws coding_exception
  * @throws moodle_exception
  */
-function format_cards_pluginfile(stdClass $course,
-                                 ?stdClass $coursemodule,
-                                 context $context,
-                                 string $filearea,
-                                 array $args,
-                                 $forcedownload,
-                                 array $options = []) {
-    if ($context->contextlevel != CONTEXT_COURSE && $context->contextlevel != CONTEXT_SYSTEM) {
+function format_cards_pluginfile(
+    stdClass $course,
+    ?stdClass $coursemodule,
+    context $context,
+    string $filearea,
+    array $args,
+    $forcedownload,
+    array $options = []
+) {
+    // Card images are only stored in the course context.
+    if ($context->contextlevel != CONTEXT_COURSE || $filearea != FORMAT_CARDS_FILEAREA_IMAGE) {
         send_file_not_found();
     }
 
-    if ($filearea != FORMAT_CARDS_FILEAREA_IMAGE) {
-        send_file_not_found();
-    }
+    // Same access as the course page: enrolled users, guests where allowed, and users who can view the course.
+    require_course_login($course, true);
 
     $itemid = array_shift($args);
 
@@ -958,5 +954,8 @@ function format_cards_pluginfile(stdClass $course,
 
     $filestorage = get_file_storage();
     $file = $filestorage->get_file($context->id, 'format_cards', $filearea, $itemid, $filepath, $filename);
+    if (!$file || $file->is_directory()) {
+        send_file_not_found();
+    }
     send_stored_file($file, 86400, 0, $forcedownload, $options);
 }

@@ -35,7 +35,6 @@ use context_course;
  * @see        \format_topics\courseformat\stateactions
  */
 class stateactions extends stateactions_base {
-
     /**
      * Highlight course section.
      *
@@ -71,7 +70,7 @@ class stateactions extends stateactions_base {
         }
 
         // Mark the new one.
-        course_set_marker($course->id, $section->section);
+        \format_cards::set_course_marker($course->id, $section->section);
         $updates->add_section_put($section->id);
         if ($previousmarker) {
             $section = $modinfo->get_section_info($previousmarker);
@@ -109,7 +108,7 @@ class stateactions extends stateactions_base {
         // Get the previous marked section and unmark it.
         $modinfo = get_fast_modinfo($course);
         $previousmarker = $DB->get_field("course", "marker", ['id' => $course->id]);
-        course_set_marker($course->id, 0);
+        \format_cards::set_course_marker($course->id, 0);
         $section = $modinfo->get_section_info($previousmarker, MUST_EXIST);
         $updates->add_section_put($section->id);
 

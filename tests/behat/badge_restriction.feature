@@ -29,3 +29,6 @@ Feature: Cards have a section restriction badge
     And I click on "Save changes" "button"
     When I am on the "Course 1" "course" page logged in as "student1"
     Then ".section-availability" "css_element" should exist in the "1" "format_cards > card"
+    When I click on ".section-availability" "css_element" in the "1" "format_cards > card"
+    Then I should see "Available from" in the ".popover-body" "css_element"
+    And the url should match "/course/view\.php"

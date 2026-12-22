@@ -32,7 +32,6 @@ use stdClass;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class section_break extends persistent {
-
     /**
      * DB table name
      */
@@ -43,6 +42,7 @@ class section_break extends persistent {
      *
      * @return array
      */
+    #[\Override]
     protected static function define_properties() {
         return [
             'courseid' => [ 'type' => PARAM_INT ],
@@ -60,6 +60,7 @@ class section_break extends persistent {
      *
      * @return void
      */
+    #[\Override]
     public function after_create(): void {
         parent::after_create();
         self::purge_break_cache($this->get('courseid'));
@@ -71,6 +72,7 @@ class section_break extends persistent {
      * @param bool $result
      * @return void
      */
+    #[\Override]
     public function after_delete($result): void {
         parent::after_delete($result);
         self::purge_break_cache($this->get('courseid'));
@@ -82,6 +84,7 @@ class section_break extends persistent {
      * @param bool $result
      * @return void
      */
+    #[\Override]
     public function after_update($result): void {
         parent::after_update($result);
         self::purge_break_cache($this->get('courseid'));
@@ -114,12 +117,14 @@ class section_break extends persistent {
      * @param int $limit       Total records to return, or 0 to return all
      * @return section_break[]
      */
-    public static function get_breaks_for_course(int      $courseid,
-                                                 array    $filters = [],
-                                                 string   $sort = '',
-                                                 string   $order = 'ASC',
-                                                 int      $skip = 0,
-                                                 int      $limit = 0): array {
+    public static function get_breaks_for_course(
+        int $courseid,
+        array $filters = [],
+        string $sort = '',
+        string $order = 'ASC',
+        int $skip = 0,
+        int $limit = 0
+    ): array {
         $filters['courseid'] = $courseid;
         return parent::get_records($filters, $sort, $order, $skip, $limit);
     }
@@ -134,14 +139,17 @@ class section_break extends persistent {
     public static function get_break_for_section_id(int $sectionid): ?section_break {
         global $DB;
 
-        $records = $DB->get_records_sql('SELECT section_break.*
+        $records = $DB->get_records_sql(
+            'SELECT section_break.*
 FROM {format_cards_break} section_break
 JOIN {course_sections} section
     ON section_break.courseid = section.course
     AND section_break.section = section.section
 WHERE section.id = ?',
-        [ $sectionid ],
-        0, 1);
+            [ $sectionid ],
+            0,
+            1
+        );
 
         if (empty($records)) {
             return null;
@@ -170,5 +178,4 @@ WHERE section.id = ?',
 
         return null;
     }
-
 }

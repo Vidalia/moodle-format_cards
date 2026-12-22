@@ -26,7 +26,7 @@
 namespace format_cards\output\courseformat;
 
 use coding_exception;
-use format_cards\versionable_template;
+use context_course;
 use format_topics\output\courseformat\content as content_base;
 use moodle_exception;
 use renderer_base;
@@ -40,8 +40,6 @@ use renderer_base;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class content extends content_base {
-    use versionable_template;
-
     /**
      * If the user is editing the page, just use the default renderer for format_topics
      * Otherwise, override the renderer to add our own sections onto the page
@@ -50,6 +48,7 @@ class content extends content_base {
      * @return string
      * @throws coding_exception
      */
+    #[\Override]
     public function get_template_name(renderer_base $renderer): string {
         return "format_cards/local/content";
     }
@@ -61,6 +60,7 @@ class content extends content_base {
      * @return object
      * @throws moodle_exception
      */
+    #[\Override]
     public function export_for_template(renderer_base $output) {
         global $PAGE;
 
@@ -71,9 +71,6 @@ class content extends content_base {
 
         $data = parent::export_for_template($output);
 
-        // Add version variables.
-        $this->add_version_variables($data);
-
         // Rather than rolling our own empty placeholder, we can just re-use the "no courses" template
         // from block_myoverview and change the text to be "No activities" instead.
         $data->nocoursesimg = $output->image_url('courses', 'block_myoverview')->out();
@@ -82,9 +79,39 @@ class content extends content_base {
 
         $data->subsectionsascards = $this->format->get_format_option("subsectionsascards") == FORMAT_CARDS_SUBSECTIONS_AS_CARDS;
 
+        $animations = [
+            FORMAT_CARDS_ANIMATIONS_SUBTLE => 'subtle',
+            FORMAT_CARDS_ANIMATIONS_FULL => 'full',
+        ];
+        $data->animations = $animations[(int) $this->format->get_format_option('animations')] ?? '';
+        $rootclasses = $data->subsectionsascards ? ['subsectionsascards'] : [];
+        if ($data->animations) {
+            array_push($rootclasses, 'format-cards-animated', 'format-cards-animated-' . $data->animations);
+        }
+        $data->rootclasses = implode(' ', $rootclasses);
+
+        $data->courseid = $this->format->get_courseid();
+        $data->cancustomise = has_capability('format/cards:customise', context_course::instance($data->courseid));
+        $data->customisebutton = $data->cancustomise && !$singlesection;
+        $data->autocustomise = $data->cancustomise && optional_param('fccustomise', 0, PARAM_BOOL);
+        if ($data->cancustomise) {
+            // Site defaults, for the preview and the fields shown with the options left on "Use default".
+            $defaults = get_config('format_cards');
+            $data->customisedefaults = json_encode([
+                'cardorientation' => (int) ($defaults->cardorientation ?? FORMAT_CARDS_ORIENTATION_VERTICAL),
+                'coverstyle' => (int) ($defaults->coverstyle ?? FORMAT_CARDS_COVER_PATTERN),
+                'coverpalette' => (int) ($defaults->coverpalette ?? FORMAT_CARDS_PALETTE_LEGACY),
+                'showprogress' => (int) ($defaults->showprogress ?? FORMAT_CARDS_SHOWPROGRESS_SHOW),
+                'sectionnavigation' => (int) ($defaults->sectionnavigation ?? FORMAT_CARDS_SECTIONNAVIGATION_BOTH),
+            ]);
+        }
+
         if (!$singlesection) {
             return $data;
         }
+
+        // The course editor needs the section number of a single section page, with or without navigation.
+        $data->sectionreturn = $singlesection;
 
         if ($PAGE->user_is_editing()) {
             $data->initialsection = '';
@@ -149,5 +176,4 @@ class content extends content_base {
             $data->sectionreturn = $singlesection;
         }
     }
-
 }
