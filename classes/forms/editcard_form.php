@@ -52,6 +52,7 @@ class editcard_form extends editsection_form {
      * @return void
      * @throws coding_exception
      */
+    #[\Override]
     public function definition(): void {
         parent::definition();
 

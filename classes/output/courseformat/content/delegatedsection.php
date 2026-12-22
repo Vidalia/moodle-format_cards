@@ -190,6 +190,7 @@ class delegatedsection extends delegatedsection_base {
      * @return stdClass
      * @throws moodle_exception
      */
+    #[\Override]
     public function export_for_template(renderer_base $output): stdClass {
         return $this->use_default_renderer()
             ? parent::export_for_template($output)
@@ -218,6 +219,7 @@ class delegatedsection extends delegatedsection_base {
      * @param renderer_base $renderer
      * @return string
      */
+    #[\Override]
     public function get_template_name(renderer_base $renderer): string {
         return $this->use_default_renderer()
             ? parent::get_template_name($renderer)

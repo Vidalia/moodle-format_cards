@@ -7,7 +7,6 @@ The cards format is an extension of the default Topics format to make it easier 
 - Responsive cards scale down for mobile devices 
 - Choose between horizontal and vertical cards, or square grids
 - Cards can display a user's completion progress for each section
-- Easily import images used in the grid format
 
 ## Installation
 The cards format only requires a version of Moodle still receiving general or security support. You can check whether

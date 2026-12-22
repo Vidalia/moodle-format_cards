@@ -51,6 +51,7 @@ class sectionnavigation extends sectionnavigation_base {
      * @param renderer_base $renderer
      * @return string
      */
+    #[\Override]
     public function get_template_name(renderer_base $renderer): string {
         return 'format_cards/local/content/sectionnavigation';
     }
@@ -62,8 +63,8 @@ class sectionnavigation extends sectionnavigation_base {
      * @return stdClass data context for a mustache template
      * @throws moodle_exception
      */
+    #[\Override]
     public function export_for_template(renderer_base $output): stdClass {
-        global $CFG, $DB;
 
         $data = parent::export_for_template($output);
 
@@ -83,11 +84,8 @@ class sectionnavigation extends sectionnavigation_base {
             $data->hasprevious = false;
         }
 
-        // Moodle 4.5 introduces subsections, which add another layer of navigation.
-        // If we're currently _in_ a subsection, then we need to be able to navigate 'up' out of it.
-        if ($CFG->version >= 2024100700) {
-            $this->add_subsection_data($data);
-        }
+        // Subsections add another layer of navigation: inside one, we need to be able to navigate 'up' out of it.
+        $this->add_subsection_data($data);
 
         return $data;
     }

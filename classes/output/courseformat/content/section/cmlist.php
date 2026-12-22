@@ -37,11 +37,10 @@ class cmlist extends cmlist_base {
      * @param renderer_base $output typically, the renderer that's calling this function
      * @return stdClass data context for a mustache template
      */
+    #[\Override]
     public function export_for_template(\renderer_base $output): stdClass {
-        global $CFG;
-
-        // Use default behaviour for versions before Moodle 4.5, or in editing mode.
-        if ($CFG->version < 2024100700 || $this->format->show_editor()) {
+        // Use the default behaviour in editing mode.
+        if ($this->format->show_editor()) {
             return parent::export_for_template($output);
         }
 
@@ -93,12 +92,12 @@ class cmlist extends cmlist_base {
             return $data;
         }
 
-        // For each of the subsection groups we've found, wrap the cards in a card-deck.
+        // For each of the subsection groups we've found, wrap the cards in a card deck.
         foreach ($foundsubsections as $index) {
             $data->cms[$index]->cmitem->cmformat->altcontent = html_writer::tag(
                 'ul',
                 $data->cms[$index]->cmitem->cmformat->altcontent,
-                [ 'class' => 'card-deck dashboard-card-deck' ]
+                [ 'class' => 'format-cards-deck dashboard-card-deck' ]
             );
         }
 

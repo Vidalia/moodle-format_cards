@@ -119,6 +119,7 @@
             }
         ],
         "format": "topics",
+        "pagesectionid": "null",
         "title": "Course title example",
             "hasnavigation": true,
             "sectionnavigation": {
@@ -183,7 +184,7 @@
             {{/core_courseformat/local/content/section}}
         {{/initialsection}}
     </ul>
-    <ul class="card-deck dashboard-card-deck {{format}}"
+    <ul class="format-cards-deck dashboard-card-deck {{format}}"
          data-for="course_sectionlist">
         {{#sections}}
             {{$ format_cards/local/content/section }}
@@ -232,7 +233,9 @@
 </div>
 {{#js}}
 require(['core_courseformat/local/content', 'format_cards/cards'], function(component, cards) {
-    component.init('{{#moodle500orlater}}#{{/moodle500orlater}}course-format-{{uniqid}}', {}, {{sectionreturn}});
+    component.init(
+        '#course-format-{{uniqid}}', {}, {{sectionreturn}}, {{#pagesectionid}}{{.}}{{/pagesectionid}}{{^pagesectionid}}null{{/pagesectionid}}
+    );
     cards.init('course-format-{{uniqid}}');
 });
 {{/js}}

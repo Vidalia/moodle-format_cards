@@ -19,7 +19,6 @@ namespace format_cards\output\courseformat\content;
 use completion_info;
 use core_courseformat\base as course_format;
 use format_cards\output\courseformat\content\section\sectionbreak;
-use format_cards\versionable_template;
 use format_topics\output\courseformat\content\section as section_base;
 use moodle_exception;
 use moodle_url;
@@ -36,8 +35,6 @@ use stdClass;
  * @license     http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class section extends section_base {
-    use versionable_template;
-
     /**
      * @var sectionbreak Section break renderer
      */
@@ -61,6 +58,7 @@ class section extends section_base {
      * @param renderer_base $renderer
      * @return string
      */
+    #[\Override]
     public function get_template_name(renderer_base $renderer): string {
         return $this->show_as_card()
             ? 'format_cards/local/content/section/card'
@@ -73,11 +71,9 @@ class section extends section_base {
      * @return bool
      */
     private function show_as_card(): bool {
-        global $CFG;
-
         // Check if this section is actually a subsection. If it is, we only display it as a card if we're not in
         // editing mode.
-        if ($CFG->version >= 2024100700 && $this->section->is_delegated() && $this->section->component == 'mod_subsection') {
+        if ($this->section->is_delegated() && $this->section->component == 'mod_subsection') {
             return !$this->format->show_editor();
         }
 
@@ -94,14 +90,13 @@ class section extends section_base {
      * @return stdClass Template data
      * @throws moodle_exception
      */
+    #[\Override]
     public function export_for_template(renderer_base $output): stdClass {
 
         // Grab the default template data.
         $course = $this->format->get_course();
         $data = parent::export_for_template($output);
         $data->classes = [];
-
-        $this->add_version_variables($data);
 
         if (object_property_exists($data, "hiddenfromstudents")
             && $data->hiddenfromstudents) {
@@ -176,8 +171,6 @@ class section extends section_base {
      * @return array
      */
     private function get_section_completion(): array {
-        global $CFG;
-
         // Can't do anything if completion is disabled, or we're a guest user.
         if (isguestuser() || !$this->format->get_course()->enablecompletion) {
             return [];
@@ -198,30 +191,28 @@ class section extends section_base {
         // List of course module IDs for this section.
         $sectioncmids = $modinfo->sections[$this->section->section];
 
-        // From Moodle 4.5, we also want to include modules that appear in subsections.
-        if ($CFG->version >= 2024100700) {
-            foreach ($sectioncmids as $cmid) {
-                $cminfo = $modinfo->cms[$cmid];
+        // Include the modules that appear in subsections.
+        foreach ($sectioncmids as $cmid) {
+            $cminfo = $modinfo->cms[$cmid];
 
-                if ($cminfo->modname !== 'subsection') {
-                    continue;
-                }
-
-                $subsection = $modinfo->get_section_info_by_component('mod_subsection', $cminfo->instance);
-
-                // Ignore this subsection if it's empty.
-                if (!array_key_exists($subsection->section, $modinfo->sections)) {
-                    continue;
-                }
-
-                $subsectioncmids = $modinfo->sections[$subsection->section];
-
-                if (empty($subsectioncmids)) {
-                    continue;
-                }
-
-                array_push($sectioncmids, ...$subsectioncmids);
+            if ($cminfo->modname !== 'subsection') {
+                continue;
             }
+
+            $subsection = $modinfo->get_section_info_by_component('mod_subsection', $cminfo->instance);
+
+            // Ignore this subsection if it's empty.
+            if (!array_key_exists($subsection->section, $modinfo->sections)) {
+                continue;
+            }
+
+            $subsectioncmids = $modinfo->sections[$subsection->section];
+
+            if (empty($subsectioncmids)) {
+                continue;
+            }
+
+            array_push($sectioncmids, ...$subsectioncmids);
         }
 
         $total = 0;
@@ -284,6 +275,7 @@ class section extends section_base {
      * @param renderer_base $output
      * @return bool
      */
+    #[\Override]
     protected function add_cm_data(stdClass &$data, renderer_base $output): bool {
         if ($this->section->section == 0) {
             $this->format->set_forced_course_display(COURSE_DISPLAY_SINGLEPAGE);

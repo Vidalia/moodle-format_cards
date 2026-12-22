@@ -43,6 +43,7 @@ class section_break extends persistent {
      *
      * @return array
      */
+    #[\Override]
     protected static function define_properties() {
         return [
             'courseid' => [ 'type' => PARAM_INT ],
@@ -60,6 +61,7 @@ class section_break extends persistent {
      *
      * @return void
      */
+    #[\Override]
     public function after_create(): void {
         parent::after_create();
         self::purge_break_cache($this->get('courseid'));
@@ -71,6 +73,7 @@ class section_break extends persistent {
      * @param bool $result
      * @return void
      */
+    #[\Override]
     public function after_delete($result): void {
         parent::after_delete($result);
         self::purge_break_cache($this->get('courseid'));
@@ -82,6 +85,7 @@ class section_break extends persistent {
      * @param bool $result
      * @return void
      */
+    #[\Override]
     public function after_update($result): void {
         parent::after_update($result);
         self::purge_break_cache($this->get('courseid'));

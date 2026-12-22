@@ -50,7 +50,7 @@
         </svg>
         {{#iscomplete}}
             {{#pix}} i/checked, core, done {{/pix}}
-            <span class="sr-only">{{#str}} completed, core {{/str}}</span>
+            <span class="visually-hidden">{{#str}} completed, core {{/str}}</span>
         {{/iscomplete}}
         {{#showpercentage}}
             {{#str}} section:completion:percentage, format_cards, { "percentage": {{#quote}}{{percentage}}{{/quote}} } {{/str}}

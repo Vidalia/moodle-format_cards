@@ -48,6 +48,7 @@ class cm extends cm_base {
      * @return bool
      * @see cm_base::add_format_data
      */
+    #[\Override]
     protected function add_format_data(stdClass &$data, array $haspartials, renderer_base $output): bool {
         $result = parent::add_format_data($data, $haspartials, $output);
 

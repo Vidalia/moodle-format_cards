@@ -39,6 +39,7 @@ class renderer extends section_renderer {
      * @param stdClass $course The course entry from DB
      * @return string HTML to output.
      */
+    #[\Override]
     public function section_title($section, $course): string {
         return $this->render(course_get_format($course)->inplace_editable_render_section_name($section));
     }
@@ -50,6 +51,7 @@ class renderer extends section_renderer {
      * @param int|stdClass $course The course entry from DB
      * @return string HTML to output.
      */
+    #[\Override]
     public function section_title_without_link($section, $course): string {
         return $this->render(course_get_format($course)->inplace_editable_render_section_name($section, false));
     }
@@ -61,6 +63,7 @@ class renderer extends section_renderer {
      * @param section_info $section
      * @return string
      */
+    #[\Override]
     public function course_section_updated(course_format $format, section_info $section): string {
         $output = new section($format, $section);
         return $this->render($output);

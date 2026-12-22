@@ -56,9 +56,7 @@ function format_cards_tidy_orphaned_images(?progress_bar $progress = null): void
 
     $i = 0;
     $count = count($filerecords);
-    if (!is_null($progress)) {
-        $progress->update($i, $count, "");
-    }
+    $progress?->update($i, $count, "");
 
     foreach ($filerecords as $record) {
         $section = $DB->get_record('course_sections', [ 'id' => $record->get_itemid() ]);
@@ -66,7 +64,7 @@ function format_cards_tidy_orphaned_images(?progress_bar $progress = null): void
         // If the section doesn't exist, delete the image.
         if (!$section) {
             $record->delete();
-            $progress->update(++$i, $count, "Removed image for deleted section " . $record->get_itemid());
+            $progress?->update(++$i, $count, "Removed image for deleted section " . $record->get_itemid());
             continue;
         }
 
@@ -74,10 +72,10 @@ function format_cards_tidy_orphaned_images(?progress_bar $progress = null): void
         $format = $DB->get_field('course', 'format', [ 'id' => $section->course ]);
         if ($format != 'cards') {
             $record->delete();
-            $progress->update(++$i, $count, "Removed image for other course format " . $record->get_itemid());
+            $progress?->update(++$i, $count, "Removed image for other course format " . $record->get_itemid());
             continue;
         }
 
-        $progress->update(++$i, $count, "");
+        $progress?->update(++$i, $count, "");
     }
 }

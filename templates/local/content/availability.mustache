@@ -34,10 +34,11 @@
 {{#availability}}
     {{#hasavailability}}
         {{#info}}
-            <button class="bg-secondary small icon-no-margin section-availability"
-                    data-toggle="popover"
-                    data-content="{{text}}"
-                    data-html="true">
+            <button type="button"
+                    class="bg-secondary small icon-no-margin section-availability"
+                    data-bs-toggle="popover"
+                    data-bs-content="{{text}}"
+                    data-bs-html="true">
                 {{#isrestricted}}
                     {{#pix}} t/unlock, core {{/pix}}
                 {{/isrestricted}}

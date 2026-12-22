@@ -46,7 +46,6 @@ list($options, $unrecognized) = cli_get_params(
 if ($options["help"]) {
     echo <<<help
 Converts courses (either a set or all courses) to use format_cards
-If the source course uses format_grid, grid images are automatically copied across
 
 Options:
  -h, --help             Show this help text
@@ -55,7 +54,7 @@ Options:
 
 Example:
 sudo -u www-data /usr/bin/php update_course_format.php --course=1,4,32
-sudo -u www-data /usr/bin/php update_course_format.php --course-format=grid
+sudo -u www-data /usr/bin/php update_course_format.php --course-format=topics
 help;
 
     exit(0);
@@ -76,7 +75,7 @@ if ($options['course']) {
     $courseids = explode(',', $options['course']);
 
     list($sql, $inparams) = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED);
-    $select[] = $sql;
+    $select[] = "id $sql";
     $params = array_merge($params, $inparams);
 }
 
@@ -96,7 +95,6 @@ foreach ($courses as $course) {
     $course->format = 'cards';
     $course->section0 = FORMAT_CARDS_USEDEFAULT;
     $course->cardorientation = FORMAT_CARDS_USEDEFAULT;
-    $course->importgridimages = true;
 
     try {
         update_course($course);

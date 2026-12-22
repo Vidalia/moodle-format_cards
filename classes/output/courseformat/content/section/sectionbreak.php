@@ -133,6 +133,7 @@ class sectionbreak extends inplace_editable implements named_templatable, render
      * @return array|boolean
      * @throws moodle_exception
      */
+    #[\Override]
     public function export_for_template(renderer_base $output) {
         if (!$this->hasbreak) {
             return false;

@@ -58,8 +58,8 @@ class header extends header_base {
      * @param renderer_base $output
      * @return stdClass
      */
+    #[\Override]
     public function export_for_template(renderer_base $output): stdClass {
-        global $PAGE, $CFG;
 
         $data = parent::export_for_template($output);
 
@@ -67,16 +67,7 @@ class header extends header_base {
         $section = $this->section;
         $course = $format->get_course();
 
-        // On the course main page, display this section as a card unless the
-        // user is currently editing the page. Section #0 should never be
-        // displayed as a card.
-        $issinglesectionpage = $this->format->get_sectionnum() != 0;
-        $showascard = !$issinglesectionpage
-            && !$PAGE->user_is_editing()
-            && !$this->section->section == 0;
-
-        $issubsection = method_exists($this->section, 'is_delegated')
-            && $this->section->is_delegated()
+        $issubsection = $this->section->is_delegated()
             && $this->section->component == 'mod_subsection';
 
         $data->title = $issubsection
@@ -89,8 +80,8 @@ class header extends header_base {
             [ 'sr' => true ]
         );
 
-        // We want to hide the "go to section" link on Moodle 4.4+.
-        if ($CFG->version >= 2024042200 && (!isset($data->controlmenu) || !$data->controlmenu)) {
+        // Hide the "go to section" link: core only shows it when the header has no control menu.
+        if (!isset($data->controlmenu) || !$data->controlmenu) {
             $data->controlmenu = true;
         }
 
